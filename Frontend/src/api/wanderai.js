@@ -1,0 +1,73 @@
+/**
+ * wanderai.js
+ * All WanderAI API calls go through here — one thin wrapper around client.js.
+ * Components and AppContext import from this file, never from client.js directly.
+ */
+import client from './client';
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+
+export const register = (name, email, password) =>
+  client.post('/auth/register', { name, email, password }).then((r) => r.data);
+
+export const login = (email, password) =>
+  client.post('/auth/login', { email, password }).then((r) => r.data);
+
+export const getMe = () =>
+  client.get('/auth/me').then((r) => r.data);
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+export const updateMe = (name) =>
+  client.put('/users/me', { name }).then((r) => r.data);
+
+// ─── Preferences ─────────────────────────────────────────────────────────────
+
+export const getPreferences = () =>
+  client.get('/preferences').then((r) => r.data);
+
+/**
+ * @param {Object} prefs  Shape must match PreferenceUpsert:
+ *   preferred_categories, budget_min, budget_max,
+ *   preferred_travel_type, preferred_locations, interests, age_group, metadata
+ */
+export const updatePreferences = (prefs) =>
+  client.put('/preferences', prefs).then((r) => r.data);
+
+// ─── Recommendations ─────────────────────────────────────────────────────────
+
+/**
+ * @param {string|null} query  Natural-language query
+ * @param {Object}      filters  e.g. { category: 'Adventure' }
+ * @param {Object}      context  Extra context for ML service
+ */
+export const getRecommendations = (query = null, filters = {}, context = {}) =>
+  client.post('/recommendations', { query, filters, context }).then((r) => r.data);
+
+// ─── Interactions ─────────────────────────────────────────────────────────────
+
+/**
+ * @param {'viewed_place'|'liked_place'|'disliked_place'|'saved_place'|'clicked_recommendation'|'search'} type
+ * @param {string|null} placeId
+ * @param {Object}      metadata
+ */
+export const logInteraction = (type, placeId = null, metadata = {}) =>
+  client
+    .post('/interactions', { interaction_type: type, place_id: placeId, metadata })
+    .then((r) => r.data)
+    .catch(() => null); // fire-and-forget; don't break the UI on failure
+
+// ─── Saved Places ─────────────────────────────────────────────────────────────
+
+export const getSavedPlaces = () =>
+  client.get('/saved-places').then((r) => r.data);
+
+/**
+ * @param {string} placeId   Unique identifier for the place
+ * @param {Object} placeData Full place object to persist (so we can display it later)
+ */
+export const savePlace = (placeId, placeData = {}) =>
+  client.post('/saved-places', { place_id: placeId, place_data: placeData }).then((r) => r.data);
+
+export const unsavePlace = (placeId) =>
+  client.delete(`/saved-places/${placeId}`).then((r) => r.data);

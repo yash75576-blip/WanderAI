@@ -1,0 +1,30 @@
+# ── Secrets — never commit ──────────────────────────────────────────
+Backend/.env
+Frontend/.env
+Frontend/.env.local
+Frontend/.env.*.local
+
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Node ─────────────────────────────────────────────────────────────
+Frontend/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+*.local
+
+# ── OS / Editor ──────────────────────────────────────────────────────
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+Thumbs.db

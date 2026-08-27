@@ -1,0 +1,138 @@
+import { X, Sparkles, MapPin, IndianRupee, Heart, Bookmark, ArrowRight } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function ItemDetailModal({ item, onClose }) {
+  const { handleInteraction } = useAppContext();
+
+  return (
+    <AnimatePresence>
+      {item && (
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md"
+        >
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 20 }}
+            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl flex flex-col md:flex-row"
+          >
+            {/* Left: Image & Quick Actions */}
+            <div className="w-full md:w-5/12 relative aspect-square md:aspect-auto">
+              <img 
+                src={item.image} 
+                alt={item.title} 
+                className="w-full h-full object-cover"
+              />
+              <motion.button 
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={onClose}
+                className="absolute top-4 left-4 p-2 bg-white/80 hover:bg-white backdrop-blur-md rounded-full shadow-md text-gray-800 transition-colors md:hidden"
+              >
+                <X size={20} />
+              </motion.button>
+              <div className="absolute bottom-4 left-4 right-4 flex gap-3">
+                <motion.button 
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleInteraction('feedback', item.id, true)}
+                  className="flex-1 bg-white/90 backdrop-blur-md py-3 rounded-xl font-semibold text-gray-800 flex items-center justify-center gap-2 hover:bg-white hover:text-brand-600 transition-colors shadow-sm"
+                >
+                  <Heart size={18} /> Like
+                </motion.button>
+                <motion.button 
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleInteraction('save', item.id)}
+                  className="flex-1 bg-white/90 backdrop-blur-md py-3 rounded-xl font-semibold text-gray-800 flex items-center justify-center gap-2 hover:bg-white hover:text-brand-600 transition-colors shadow-sm"
+                >
+                  <Bookmark size={18} /> Save
+                </motion.button>
+              </div>
+            </div>
+
+            {/* Right: Details */}
+            <div className="w-full md:w-7/12 p-6 md:p-8 flex flex-col relative">
+              <motion.button 
+                whileHover={{ scale: 1.1, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={onClose}
+                className="hidden md:flex absolute top-6 right-6 p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600 transition-colors"
+              >
+                <X size={20} />
+              </motion.button>
+
+              <div className="flex gap-2 mb-4">
+                <span className="bg-brand-50 text-brand-700 font-semibold px-3 py-1 rounded-full text-sm">
+                  {item.category}
+                </span>
+                <div className="flex items-center gap-1 font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full text-sm">
+                  <span>★</span>
+                  <span>{item.rating}</span>
+                </div>
+              </div>
+
+              <h2 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                {item.title}
+              </h2>
+              
+              <div className="flex items-center text-gray-500 mb-6 gap-2 font-medium">
+                <MapPin size={18} />
+                <span>{item.location}</span>
+              </div>
+
+              <p className="text-gray-600 text-lg mb-8 leading-relaxed">
+                {item.description}
+              </p>
+
+              {/* Explanation Breakdown */}
+              <div className="bg-brand-50/50 border border-brand-100 rounded-2xl p-5 mb-8">
+                <h3 className="font-bold text-brand-800 mb-4 flex items-center gap-2">
+                  <Sparkles className="text-brand-500" /> AI Match Explanation
+                </h3>
+                <div className="space-y-4">
+                  {item.matchReasons.map((reason, idx) => (
+                    <div key={idx} className="flex gap-3 items-start">
+                      <div className="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <ArrowRight size={14} />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-gray-800 text-sm capitalize">{reason.type} Match</p>
+                        <p className="text-gray-600 text-sm">{reason.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-auto pt-6 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-gray-500 mb-1">Total Price</p>
+                  <div className="flex items-center gap-1 text-3xl font-bold text-gray-900">
+                    <IndianRupee size={24} />
+                    <span>{item.price.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="bg-brand-600 hover:bg-brand-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/30 transition-shadow"
+                >
+                  Book Now
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

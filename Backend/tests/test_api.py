@@ -1,0 +1,87 @@
+def test_register_login_and_me(client):
+    register = client.post(
+        "/api/auth/register",
+        json={"name": "Yash", "email": "yash@example.com", "password": "password123"},
+    )
+    assert register.status_code == 201
+    assert "access_token" in register.json()
+    assert register.json()["user"]["email"] == "yash@example.com"
+    assert "hashed_password" not in register.json()["user"]
+
+    duplicate = client.post(
+        "/api/auth/register",
+        json={"name": "Yash", "email": "yash@example.com", "password": "password123"},
+    )
+    assert duplicate.status_code == 409
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "yash@example.com", "password": "password123"},
+    )
+    assert login.status_code == 200
+
+    token = login.json()["access_token"]
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    assert me.json()["name"] == "Yash"
+
+
+def test_preferences(client, auth_headers):
+    payload = {
+        "preferred_categories": ["Relaxation", "Culture"],
+        "budget_min": 5000,
+        "budget_max": 25000,
+        "preferred_travel_type": "Family",
+        "preferred_locations": ["West India"],
+        "interests": ["food", "beaches"],
+        "age_group": "18-25",
+        "metadata": {"pace": "slow"},
+    }
+    update = client.put("/api/preferences", json=payload, headers=auth_headers)
+    assert update.status_code == 200
+    assert update.json()["preferred_categories"] == ["Relaxation", "Culture"]
+    assert update.json()["metadata"]["pace"] == "slow"
+
+    get_response = client.get("/api/preferences", headers=auth_headers)
+    assert get_response.status_code == 200
+    assert get_response.json()["budget_max"] == 25000
+
+
+def test_interactions_and_saved_places(client, auth_headers):
+    interaction = client.post(
+        "/api/interactions",
+        json={
+            "interaction_type": "viewed_place",
+            "place_id": "place-1",
+            "metadata": {"screen": "recommendations"},
+        },
+        headers=auth_headers,
+    )
+    assert interaction.status_code == 201
+    assert interaction.json()["metadata"]["screen"] == "recommendations"
+
+    saved = client.post(
+        "/api/saved-places",
+        json={"place_id": "place-1", "place_data": {"name": "Solang Valley"}},
+        headers=auth_headers,
+    )
+    assert saved.status_code == 201
+
+    list_response = client.get("/api/saved-places", headers=auth_headers)
+    assert list_response.status_code == 200
+    assert len(list_response.json()) == 1
+
+    delete_response = client.delete("/api/saved-places/place-1", headers=auth_headers)
+    assert delete_response.status_code == 204
+
+
+def test_recommendations_use_mock_ml(client, auth_headers):
+    response = client.post(
+        "/api/recommendations",
+        json={"query": "quiet weekend", "filters": {"region": "West India"}, "context": {}},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "mock"
+    assert len(body["recommendations"]) > 0
