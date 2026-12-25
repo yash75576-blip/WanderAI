@@ -1,6 +1,6 @@
 """Meaning-based search with multilingual-e5-small, run on the CPU through ONNX.
 
-    python -m app.recommender.semantic    # downloads the model (135 MB) and embeds the catalogue
+    python -m app.recommender.semantic    # downloads the model (125 MB) and embeds the catalogue
 
 Item vectors are saved in data/embeddings.npz, so only the request is embedded at run time.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime
-from tokenizers import Tokenizer
+import sentencepiece
 
 from app.recommender.catalog import Catalog, Item, get_catalog
 
@@ -22,7 +22,7 @@ VECTORS = BACKEND / "data" / "embeddings.npz"
 SOURCE = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/"
 FILES = {
     "model_qint8_avx512_vnni.onnx": "dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88",
-    "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
 }
 
 
@@ -46,18 +46,26 @@ def download_model() -> None:
 
 class Encoder:
     def __init__(self) -> None:
-        self.tokenizer = Tokenizer.from_file(str(MODEL_DIR / "tokenizer.json"))
-        self.tokenizer.enable_truncation(256)
-        self.tokenizer.enable_padding(pad_id=1, pad_token="<pad>")
+        # SentencePiece needs about 300 MB less memory than the equivalent tokenizer.json.
+        self.pieces = sentencepiece.SentencePieceProcessor(model_file=str(MODEL_DIR / "sentencepiece.bpe.model"))
+        options = onnxruntime.SessionOptions()
+        options.enable_cpu_mem_arena = False
         self.session = onnxruntime.InferenceSession(
-            str(MODEL_DIR / "model_qint8_avx512_vnni.onnx"), providers=["CPUExecutionProvider"]
+            str(MODEL_DIR / "model_qint8_avx512_vnni.onnx"), options, providers=["CPUExecutionProvider"]
         )
         self.inputs = {i.name for i in self.session.get_inputs()}
 
+    def tokens(self, text: str) -> list[int]:
+        """XLM-R ids: <s>=0, <pad>=1, </s>=2, <unk>=3, and every other piece shifted up by one."""
+        ids = [i + 1 if i else 3 for i in self.pieces.encode(" ".join(text.split()))]
+        return [0, *ids[:254], 2]
+
     def encode(self, texts: list[str]) -> np.ndarray:
-        batch = self.tokenizer.encode_batch(texts)
-        mask = np.array([e.attention_mask for e in batch], dtype=np.int64)
-        ids = np.array([e.ids for e in batch], dtype=np.int64)
+        batch = [self.tokens(text) for text in texts]
+        ids = np.ones((len(batch), max(map(len, batch))), dtype=np.int64)
+        for row, tokens in zip(ids, batch):
+            row[: len(tokens)] = tokens
+        mask = (ids != 1).astype(np.int64)
         feed = {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
         hidden = self.session.run(None, {k: v for k, v in feed.items() if k in self.inputs})[0]
         pooled = (hidden * mask[..., None]).sum(1) / mask.sum(1, keepdims=True)

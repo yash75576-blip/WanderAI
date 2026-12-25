@@ -20,6 +20,7 @@ WEIGHTS = {
     "limits": 2.0,  # price, stars, duration
     "quality": 0.5,
     "personal": 3.0,  # our trained model's prediction for this traveller
+    "recent": 2.0,  # when browsing: similar to one of the last three places liked or saved
     "interest": 0.8,
     "region": 1.0,
 }
@@ -86,7 +87,7 @@ class Recommender:
 
     def rank(self, pool: list[Item], intent: Intent, profile: Profile | None = None) -> list[Scored]:
         profile = profile or Profile()
-        cities, kept, dismissed = Counter(), set(), set()
+        cities, kept, dismissed = Counter(), {}, set()
         for event, item_id in profile.history:
             item = self.catalog.items.get(item_id)
             if item is None:
@@ -96,8 +97,10 @@ class Recommender:
                 continue
             cities[item.city.id] += 1
             if event in KEPT:
-                kept.add(item_id)
+                kept.pop(item_id, None)
+                kept[item_id] = item  # keeps the latest last
                 dismissed.discard(item_id)
+        recent = list(kept.values())[:-4:-1] if not intent.text else []
         personal = self._personal(pool, profile)
 
         text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
@@ -144,9 +147,19 @@ class Recommender:
             if intent.wants_cheap and item.price is not None and item.currency == "INR":
                 parts["limits"] = parts.get("limits", 0) + 1 / (1 + float(item.price) / 3000)
 
+            # Newest first, so the latest like has the strongest pull.
+            similar = [
+                ((0.6 * (item.city.id == r.city.id) + 0.4 * (item.category == r.category)) * 0.8**age, r)
+                for age, r in enumerate(recent)
+            ]
+            if similar and (best := max(similar, key=lambda s: s[0]))[0] > 0:
+                parts["recent"] = best[0]
+                because("personal", f"Because you liked {best[1].name} in {best[1].city.name}")
             if personal:
                 parts["personal"] = personal[item.id]
-                if not intent.city and item.city.id in cities:
+                if "recent" in parts:
+                    pass  # already explained by the like itself
+                elif not intent.city and item.city.id in cities:
                     because("personal", f"You have shown interest in {item.city.name}")
                 elif not intent.city and personal[item.id] >= 0.8:
                     because("personal", "Suggested by travel patterns similar to yours")

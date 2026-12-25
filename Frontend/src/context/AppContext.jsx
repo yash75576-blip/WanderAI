@@ -4,16 +4,15 @@ import * as api from '../api/wanderai';
 const AppContext = createContext();
 
 /**
- * Normalize a place object coming from the backend/ML service into the shape
+ * Normalize a place object coming from the backend into the shape
  * that RecommendationCard and ItemDetailModal expect.
  *
- * ML mock returns: { id, name, city, region, category, rating, cost, description, image, latitude, longitude, matchReasons }
- * Card expects:    { id, title, location, category, rating, price, description, image, tags, matchReasons, isTopPick }
+ * Backend returns: { id, name, city, region, category, rating, cost, currency, description, latitude, longitude, tags, matchReasons }
+ * Card expects:    { id, title, location, category, rating, price, currency, description, tags, matchReasons, isTopPick }
  */
 function normalizePlaceItem(raw) {
   return {
-    // Use whatever id the ML provides, fall back to name slug
-    id: raw.id ?? raw.name?.toLowerCase().replace(/\s+/g, '-'),
+    id: raw.id,
     title: raw.title ?? raw.name ?? 'Unknown Place',
     location: raw.location ?? (raw.city ? `${raw.city}${raw.region ? ', ' + raw.region : ''}` : ''),
     category: raw.category ?? 'General',
@@ -21,7 +20,8 @@ function normalizePlaceItem(raw) {
     price: raw.price ?? raw.cost ?? null,
     currency: raw.currency ?? 'INR',
     description: raw.description ?? '',
-    image: raw.image ?? 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&auto=format',
+    latitude: raw.latitude,
+    longitude: raw.longitude,
     tags: raw.tags ?? [raw.category].filter(Boolean),
     matchReasons: Array.isArray(raw.matchReasons) ? raw.matchReasons : [{ type: 'ai', text: 'Recommended for you' }],
     isTopPick: raw.isTopPick ?? false,
@@ -72,7 +72,8 @@ export const AppProvider = ({ children }) => {
   const [results, setResults] = useState([]);
   const [savedPlaces, setSavedPlaces] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [language, setLanguage] = useState('English');
+  const [searching, setSearching] = useState(false);
+  const [likedIds, setLikedIds] = useState([]);
   const [toastMessage, setToastMessage] = useState('');
   const [error, setError] = useState(null);
 
@@ -150,12 +151,29 @@ export const AppProvider = ({ children }) => {
     }
   }, []);
 
+  const handleDemo = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await api.startDemo();
+      localStorage.setItem('accessToken', data.access_token);
+      const prefs = await api.getPreferences();
+      setSavedPlaces([]);
+      setResults([]);
+      setLikedIds([]);
+      setProfile(buildProfile(data.user, prefs));
+      return { success: true };
+    } catch {
+      return { success: false, error: 'The demo could not start. Please try again.' };
+    }
+  }, []);
+
   const handleLogout = useCallback(async () => {
     localStorage.removeItem('accessToken');
     setProfile(null);
     setSearchQuery('');
     setResults([]);
     setSavedPlaces([]);
+    setLikedIds([]);
     setToastMessage('');
     setError(null);
   }, []);
@@ -186,39 +204,44 @@ export const AppProvider = ({ children }) => {
 
   // ── Recommendations ─────────────────────────────────────────────────────────
   const performSearch = useCallback(async (query, filters = {}) => {
-    setLoading(true);
-    setSearchQuery(query);
+    const text = query === 'Discover' ? '' : query;
+    setSearching(true);
+    setSearchQuery(text);
     try {
-      // Log search interaction (fire-and-forget)
-      api.logInteraction('search', null, { query });
-      const data = await api.getRecommendations(query === 'Discover' ? null : query, filters);
-      const normalized = (data.recommendations ?? []).map(normalizePlaceItem);
-      setResults(normalized);
+      if (text) api.logInteraction('search', null, { query: text });
+      const data = await api.getRecommendations(text || null, filters);
+      setResults((data.recommendations ?? []).map(normalizePlaceItem));
     } catch {
       showToast('Could not load recommendations. Please try again.');
       setResults([]);
     } finally {
-      setLoading(false);
+      setSearching(false);
     }
   }, [showToast]);
+
+  // Records what the traveller did, then asks for suggestions again so the change is visible at once.
+  const learnFrom = useCallback(async (type, itemId, message) => {
+    await api.logInteraction(type, itemId);
+    try {
+      const data = await api.getRecommendations(searchQuery || null, {});
+      setResults((data.recommendations ?? []).map(normalizePlaceItem));
+      showToast(message);
+    } catch {
+      showToast('Could not refresh your suggestions');
+    }
+  }, [searchQuery, showToast]);
 
   // ── Interactions ─────────────────────────────────────────────────────────────
   const handleInteraction = useCallback(async (type, itemId, isPositive = true) => {
     const item = results.find((r) => r.id === itemId);
 
     if (type === 'feedback') {
-      // Optimistic re-sort
-      if (isPositive && item) {
-        setResults((prev) => {
-          const sorted = [...prev];
-          sorted.sort((a, b) => (b.category === item.category ? 1 : 0) - (a.category === item.category ? 1 : 0));
-          return sorted;
-        });
-        showToast('Because you liked this, we will show more similar trips');
+      if (isPositive) {
+        setLikedIds((prev) => [...prev, itemId]);
+        await learnFrom('liked_place', itemId, `Suggestions updated: more like ${item?.title ?? 'this'}`);
       } else {
-        showToast('Got it, we will show fewer trips like this');
+        await learnFrom('disliked_place', itemId, 'Skipped. You will not see this one again');
       }
-      api.logInteraction(isPositive ? 'liked_place' : 'disliked_place', itemId);
 
     } else if (type === 'save') {
       // Optimistic: check if already saved
@@ -240,8 +263,7 @@ export const AppProvider = ({ children }) => {
         setSavedPlaces((prev) => [...prev, { place_id: itemId, place_data: placeData }]);
         try {
           await api.savePlace(itemId, placeData);
-          api.logInteraction('saved_place', itemId);
-          showToast('Saved! Find it in your saved places');
+          await learnFrom('saved_place', itemId, 'Saved, and your suggestions are updated');
         } catch {
           await refreshSavedPlaces();
           showToast('Could not save place');
@@ -252,10 +274,9 @@ export const AppProvider = ({ children }) => {
       api.logInteraction('clicked_recommendation', itemId);
 
     } else {
-      // Legacy event types from mock (views etc.)
       api.logInteraction('viewed_place', itemId);
     }
-  }, [results, savedPlaces, showToast, refreshSavedPlaces]);
+  }, [results, savedPlaces, showToast, refreshSavedPlaces, learnFrom]);
 
   // ── Profile update ───────────────────────────────────────────────────────────
   const updateProfile = useCallback(async (name) => {
@@ -280,8 +301,9 @@ export const AppProvider = ({ children }) => {
         searchQuery,
         results,
         savedPlaces,
-        language,
-        setLanguage,
+        searching,
+        likedIds,
+        handleDemo,
         handleLogin,
         handleRegister,
         handleLogout,

@@ -1,5 +1,9 @@
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import auth, evaluation, interactions, preferences, recommendations, saved_places, users
 from app.core.config import settings
@@ -7,7 +11,7 @@ from app.core.config import settings
 
 app = FastAPI(
     title="WanderAI Backend",
-    description="Application backend for auth, preferences, interactions, saved places, and ML-backed travel recommendations.",
+    description="Application backend for auth, preferences, interactions, saved places, and travel recommendations.",
     version="0.1.0",
 )
 
@@ -31,3 +35,17 @@ app.include_router(evaluation.router, prefix="/api/evaluation", tags=["evaluatio
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+website = Path(settings.frontend_dir).resolve()
+if (website / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=website / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def serve_website(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        file = (website / path).resolve()
+        # Unknown paths are pages of the single-page app. Never leave the website folder.
+        inside = file.is_relative_to(website) and file.is_file()
+        return FileResponse(file if inside else website / "index.html")

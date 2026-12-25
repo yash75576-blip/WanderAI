@@ -1,9 +1,20 @@
 import { Compass, ArrowRight, Sparkles, MapPin, Waves } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { useAppContext } from '../context/AppContext';
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { handleDemo } = useAppContext();
+  const [demo, setDemo] = useState({ starting: false, error: '' });
+
+  const openDemo = async () => {
+    setDemo({ starting: true, error: '' });
+    const result = await handleDemo();
+    if (result.success) navigate('/explore');
+    else setDemo({ starting: false, error: result.error });
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -93,10 +104,15 @@ export default function Landing() {
             >
               Find your kind of place <ArrowRight size={20} />
             </motion.button>
-            <span className="text-gray-400 text-xs font-bold tracking-[0.2em]">
-              MADE FOR THE CURIOUS
-            </span>
+            <button
+              onClick={openDemo}
+              disabled={demo.starting}
+              className="font-semibold text-[#1E3B34] underline underline-offset-4 hover:opacity-70 disabled:opacity-50"
+            >
+              {demo.starting ? 'Starting…' : 'Try the demo, no sign-up'}
+            </button>
           </motion.div>
+          {demo.error && <p role="alert" className="mt-4 text-sm text-red-700">{demo.error}</p>}
         </motion.div>
 
         {/* Right Image Grid/Feature */}

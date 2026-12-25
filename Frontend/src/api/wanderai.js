@@ -13,6 +13,9 @@ export const register = (name, email, password) =>
 export const login = (email, password) =>
   client.post('/auth/login', { email, password }).then((r) => r.data);
 
+export const startDemo = () =>
+  client.post('/auth/demo').then((r) => r.data);
+
 export const getMe = () =>
   client.get('/auth/me').then((r) => r.data);
 

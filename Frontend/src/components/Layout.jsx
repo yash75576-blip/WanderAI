@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Compass, Home, Bookmark, Navigation2, LogOut, Sparkles } from 'lucide-react';
+import { Compass, Home, Bookmark, BarChart3, LogOut, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppContext } from '../context/AppContext';
 import SessionToast from './SessionToast';
@@ -16,8 +16,8 @@ export default function Layout() {
 
   const navItems = [
     { path: '/explore', icon: Home, label: 'Discover' },
-    { path: '#', icon: Bookmark, label: 'Saved places' },
-    { path: '#', icon: Navigation2, label: 'Your compass' }
+    { path: '/profile', icon: Bookmark, label: 'Saved places' },
+    { path: '/evaluate', icon: BarChart3, label: 'How well it works' }
   ];
 
   const currentDate = new Date().toLocaleDateString('en-GB', { 
@@ -38,7 +38,7 @@ export default function Layout() {
     <div className="min-h-screen bg-[#FDFBF7] text-[#1E3B34] font-sans flex">
       
       {/* Sidebar - Dark Green */}
-      <aside className="w-[280px] bg-[#1E3B34] fixed inset-y-0 left-0 z-40 flex flex-col px-6 py-8">
+      <aside className="hidden md:flex w-[280px] bg-[#1E3B34] fixed inset-y-0 left-0 z-40 flex-col px-6 py-8">
         
         {/* Logo */}
         <motion.div 
@@ -119,10 +119,22 @@ export default function Layout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 ml-[280px] flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 md:ml-[280px] flex flex-col min-h-screen">
         
+        {/* Phone navigation */}
+        <nav className="md:hidden sticky top-0 z-40 bg-[#1E3B34] text-white flex items-center justify-around py-3">
+          {navItems.map(({ path, icon: Icon, label }) => (
+            <Link key={path} to={path} className={`flex flex-col items-center gap-1 text-[10px] ${location.pathname === path ? 'text-[#E99665]' : ''}`}>
+              <Icon size={18} /> {label}
+            </Link>
+          ))}
+          <button onClick={handleSignOut} className="flex flex-col items-center gap-1 text-[10px]">
+            <LogOut size={18} /> Sign out
+          </button>
+        </nav>
+
         {/* Top Header */}
-        <header className="h-24 px-10 flex items-center justify-between border-b border-gray-200/50">
+        <header className="h-24 px-5 md:px-10 flex items-center justify-between border-b border-gray-200/50">
           <div className="text-gray-500 text-sm font-medium">
             {currentDate}
           </div>
@@ -142,7 +154,7 @@ export default function Layout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 px-10 py-8">
+        <main className="flex-1 px-5 md:px-10 py-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

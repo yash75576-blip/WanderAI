@@ -1,10 +1,13 @@
 import { X, Sparkles, MapPin, Heart, Bookmark, ArrowRight } from 'lucide-react';
 import { formatPrice } from '../utils/price';
+import PlaceArt from './PlaceArt';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ItemDetailModal({ item, onClose }) {
-  const { handleInteraction } = useAppContext();
+  const { handleInteraction, likedIds, savedPlaces } = useAppContext();
+  const liked = likedIds.includes(item.id);
+  const saved = savedPlaces.some((place) => place.place_id === item.id);
 
   return (
     <AnimatePresence>
@@ -27,11 +30,7 @@ export default function ItemDetailModal({ item, onClose }) {
           >
             {/* Left: Image & Quick Actions */}
             <div className="w-full md:w-5/12 relative aspect-square md:aspect-auto">
-              <img 
-                src={item.image} 
-                alt={item.title} 
-                className="w-full h-full object-cover"
-              />
+              <PlaceArt category={item.category} iconSize={96} className="w-full h-full min-h-[240px]" />
               <motion.button 
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
@@ -44,10 +43,10 @@ export default function ItemDetailModal({ item, onClose }) {
                 <motion.button 
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => handleInteraction('feedback', item.id, true)}
+                  onClick={() => !liked && handleInteraction('feedback', item.id, true)}
                   className="flex-1 bg-white/90 backdrop-blur-md py-3 rounded-xl font-semibold text-gray-800 flex items-center justify-center gap-2 hover:bg-white hover:text-brand-600 transition-colors shadow-sm"
                 >
-                  <Heart size={18} /> Like
+                  <Heart size={18} className={liked ? 'fill-current' : ''} /> {liked ? 'Liked' : 'Like'}
                 </motion.button>
                 <motion.button 
                   whileHover={{ scale: 1.03 }}
@@ -55,7 +54,7 @@ export default function ItemDetailModal({ item, onClose }) {
                   onClick={() => handleInteraction('save', item.id)}
                   className="flex-1 bg-white/90 backdrop-blur-md py-3 rounded-xl font-semibold text-gray-800 flex items-center justify-center gap-2 hover:bg-white hover:text-brand-600 transition-colors shadow-sm"
                 >
-                  <Bookmark size={18} /> Save
+                  <Bookmark size={18} className={saved ? 'fill-current' : ''} /> {saved ? 'Saved' : 'Save'}
                 </motion.button>
               </div>
             </div>
@@ -99,7 +98,7 @@ export default function ItemDetailModal({ item, onClose }) {
               {/* Explanation Breakdown */}
               <div className="bg-brand-50/50 border border-brand-100 rounded-2xl p-5 mb-8">
                 <h3 className="font-bold text-brand-800 mb-4 flex items-center gap-2">
-                  <Sparkles className="text-brand-500" /> AI Match Explanation
+                  <Sparkles className="text-brand-500" /> Why this matches you
                 </h3>
                 <div className="space-y-4">
                   {item.matchReasons.map((reason, idx) => (
@@ -108,7 +107,7 @@ export default function ItemDetailModal({ item, onClose }) {
                         <ArrowRight size={14} />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-800 text-sm capitalize">{reason.type} Match</p>
+                        <p className="font-semibold text-gray-800 text-sm capitalize">{reason.type}</p>
                         <p className="text-gray-600 text-sm">{reason.text}</p>
                       </div>
                     </div>
@@ -123,13 +122,14 @@ export default function ItemDetailModal({ item, onClose }) {
                     <span>{formatPrice(item.price, item.currency)}</span>
                   </div>
                 </div>
-                <motion.button 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="bg-brand-600 hover:bg-brand-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/30 transition-shadow"
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${item.latitude}&mlon=${item.longitude}#map=15/${item.latitude}/${item.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/30 transition-colors"
                 >
-                  Book Now
-                </motion.button>
+                  View on map
+                </a>
               </div>
             </div>
           </motion.div>

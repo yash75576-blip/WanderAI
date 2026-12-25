@@ -1,23 +1,21 @@
 import { Heart, Bookmark, X, Sparkles, MapPin } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { formatPrice } from '../utils/price';
+import PlaceArt from './PlaceArt';
 
 export default function RecommendationCard({ item, onClick }) {
-  const { handleInteraction } = useAppContext();
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const { handleInteraction, likedIds, savedPlaces } = useAppContext();
+  const liked = likedIds.includes(item.id);
+  const saved = savedPlaces.some((place) => place.place_id === item.id);
 
   const onLike = (e) => {
     e.stopPropagation();
-    setLiked(!liked);
-    handleInteraction('feedback', item.id, !liked);
+    if (!liked) handleInteraction('feedback', item.id, true);
   };
 
   const onSave = (e) => {
     e.stopPropagation();
-    setSaved(!saved);
     handleInteraction('save', item.id);
   };
 
@@ -42,13 +40,7 @@ export default function RecommendationCard({ item, onClick }) {
     >
       {/* Image Section */}
       <div className="relative aspect-[4/3] overflow-hidden">
-        <motion.img 
-          src={item.image} 
-          alt={item.title}
-          whileHover={{ scale: 1.08 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="w-full h-full object-cover"
-        />
+        <PlaceArt category={item.category} className="w-full h-full transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
         
         {/* Badges */}
@@ -73,6 +65,7 @@ export default function RecommendationCard({ item, onClick }) {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             onClick={onSave}
+            aria-label={saved ? 'Remove from saved places' : 'Save this place'}
             className={`p-2 rounded-full backdrop-blur-md shadow-sm transition-colors ${saved ? 'bg-brand-500 text-white' : 'bg-white/90 text-gray-600 hover:text-brand-600'}`}
           >
             <Bookmark size={18} className={saved ? 'fill-current' : ''} />

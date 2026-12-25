@@ -8,7 +8,7 @@ import { Loader2, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Home() {
-  const { profile, loading, results, performSearch } = useAppContext();
+  const { profile, searching, results, searchQuery, performSearch } = useAppContext();
   const [selectedItem, setSelectedItem] = useState(null);
 
   // Initial load
@@ -32,6 +32,8 @@ export default function Home() {
 
   // Get first name for greeting
   const firstName = profile.name?.split(' ')[0] ?? profile.email?.split('@')[0] ?? 'Traveller';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const greetingName = firstName.charAt(0).toUpperCase() + firstName.slice(1);
 
   return (
@@ -63,7 +65,7 @@ export default function Home() {
         
         <div className="relative z-10 max-w-2xl">
           <div className="text-[#E99665] text-[10px] font-bold tracking-[0.2em] mb-4 uppercase">
-            Good Morning, {greetingName}
+            {greeting}, {greetingName}
           </div>
           
           <h1 className="text-5xl font-serif text-white tracking-tight leading-tight mb-6">
@@ -84,25 +86,28 @@ export default function Home() {
         <div className="flex justify-between items-end mb-8">
           <div>
             <div className="text-[#E99665] text-[10px] font-bold tracking-[0.2em] mb-3 uppercase">
-              A considered starting point
+              {searchQuery ? 'Your search' : 'Picked for you'}
             </div>
             <h2 className="text-3xl font-serif text-[#1E3B34] tracking-tight mb-2">
-              A few places to begin
+              {searchQuery ? `“${searchQuery}”` : 'Places to begin'}
             </h2>
             <p className="text-gray-500 text-sm">
-              Based on your instinct for the unhurried and real.
+              {searchQuery
+                ? 'Ranked by what you asked for, then by what you tend to like.'
+                : 'Based on your preferences and the places you like, save or skip.'}
             </p>
           </div>
           
-          <motion.button 
+          {searchQuery && <motion.button
+            onClick={() => performSearch('Discover')}
             whileHover={{ x: 4 }}
             className="hidden sm:flex items-center gap-2 text-sm font-semibold text-[#1E3B34] hover:opacity-70 transition-opacity"
           >
-            Ask for something else <ArrowRight size={16} />
-          </motion.button>
+            Back to my suggestions <ArrowRight size={16} />
+          </motion.button>}
         </div>
         
-        {loading ? (
+        {searching ? (
           <div className="flex justify-center items-center h-64">
             <Loader2 className="animate-spin text-[#E99665]" size={48} />
           </div>

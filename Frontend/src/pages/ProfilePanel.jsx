@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { User, Settings, Bookmark, Loader2, Edit2, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import PlaceArt from '../components/PlaceArt';
 
 export default function ProfilePanel() {
   const { profile, savedPlaces, updateProfile, refreshSavedPlaces } = useAppContext();
@@ -155,13 +156,7 @@ export default function ProfilePanel() {
                       exit={{ opacity: 0, x: 10 }}
                       className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
                     >
-                      {place.image && (
-                        <img
-                          src={place.image}
-                          alt={title}
-                          className="w-12 h-12 rounded-lg object-cover shrink-0"
-                        />
-                      )}
+                      <PlaceArt category={place.category} iconSize={22} className="w-12 h-12 rounded-lg shrink-0" />
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-800 text-sm truncate">{title}</p>
                         {location && <p className="text-xs text-gray-500 truncate">{location}</p>}

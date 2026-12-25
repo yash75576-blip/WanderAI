@@ -82,3 +82,23 @@ def test_ndcg():
 )
 def test_understands_the_home_page_suggestions(catalog, text, concepts):
     assert parse(catalog, text).concepts == concepts
+
+
+@pytest.mark.parametrize("text", ["watch elephants and tigers", "யானைகளையும் புலிகளையும் பார்க்க வேண்டும்"])
+def test_model_understands_words_outside_the_list(catalog, text):
+    engine = Recommender(catalog)
+    if engine.index is None:
+        pytest.skip("search model not downloaded")
+    top = engine.recommend(text, {"entity_type": "poi"}, k=5)
+    assert sum("wildlife" in s.item.kinds for s in top) >= 3
+
+
+def test_a_new_like_changes_what_comes_next(catalog):
+    engine = Recommender(catalog)
+    south = [("liked_place", next(i.id for i in catalog.items.values() if i.city.name == c)) for c in ("Munnar", "Ooty")]
+    camp = next(i for i in catalog.items.values() if i.name == "Elephant Camp" and i.city.name == "Srinagar")
+    profile = Profile(regions={"south india"}, history=[*south, ("liked_place", camp.id)])
+    top = engine.recommend(profile=profile)
+    reason = "Because you liked Elephant Camp in Srinagar"
+    assert any(reason == r["text"] for entry in top for r in entry.reasons)
+    assert camp.id not in {entry.item.id for entry in top}

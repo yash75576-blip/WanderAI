@@ -1,3 +1,8 @@
+import pytest
+
+from app.core.config import Settings
+
+
 def test_register_login_and_me(client):
     register = client.post(
         "/api/auth/register",
@@ -80,7 +85,6 @@ def recommend(client, headers, query=None, **filters):
         "/api/recommendations", json={"query": query, "filters": filters, "context": {}}, headers=headers
     )
     assert response.status_code == 200
-    assert response.json()["source"] == "local"
     return response.json()["recommendations"]
 
 
@@ -113,10 +117,18 @@ def test_disliked_place_drops_and_likes_personalise(client, auth_headers):
     assert {r["region"] for r in after[:5]} == {"South India"} != {r["region"] for r in before[:5]}
 
 
-def test_mock_mode(client, auth_headers, monkeypatch):
-    monkeypatch.setattr("app.services.ml_service.settings.recommendation_engine", "mock")
-    response = client.post("/api/recommendations", json={}, headers=auth_headers)
-    assert response.json()["source"] == "mock"
+def test_demo_accounts_are_private_and_personal(client):
+    first, second = (client.post("/api/auth/demo").json() for _ in range(2))
+    assert first["user"]["id"] != second["user"]["id"]
+    headers = {"Authorization": f"Bearer {first['access_token']}"}
+    top = recommend(client, headers)[:5]
+    assert {place["region"] for place in top} == {"South India"}
+
+
+def test_production_refuses_a_public_signing_key():
+    with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
+        Settings(_env_file=None, app_env="production", jwt_secret_key="replace-with-a-long-random-secret")
+    assert len(Settings(_env_file=None, app_env="development", jwt_secret_key="").jwt_secret_key) >= 32
 
 
 def test_evaluation_report(client, auth_headers):
