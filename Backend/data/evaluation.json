@@ -74,30 +74,30 @@
       },
       {
         "model": "Hybrid",
-        "ndcg": 0.658,
-        "precision": 0.509,
+        "ndcg": 0.66,
+        "precision": 0.513,
         "ndcg_by_group": {
-          "poi": 0.525,
-          "en-IN": 0.617,
+          "poi": 0.527,
+          "en-IN": 0.618,
           "hotel": 0.8,
-          "ta": 0.782,
-          "hi": 0.779,
-          "package": 0.282,
-          "ml": 0.574
+          "ta": 0.785,
+          "hi": 0.781,
+          "package": 0.295,
+          "ml": 0.582
         }
       },
       {
         "model": "Hybrid + personal",
-        "ndcg": 0.659,
-        "precision": 0.507,
+        "ndcg": 0.66,
+        "precision": 0.514,
         "ndcg_by_group": {
-          "poi": 0.52,
-          "en-IN": 0.618,
-          "hotel": 0.798,
-          "ta": 0.772,
-          "hi": 0.775,
-          "package": 0.309,
-          "ml": 0.603
+          "poi": 0.528,
+          "en-IN": 0.62,
+          "hotel": 0.796,
+          "ta": 0.786,
+          "hi": 0.773,
+          "package": 0.314,
+          "ml": 0.585
         }
       }
     ]
@@ -153,12 +153,22 @@
       },
       {
         "model": "Hybrid",
-        "precision": 0.817,
+        "precision": 0.838,
         "by_language": {
-          "en": 0.967,
-          "hi": 0.8,
-          "ta": 0.733,
+          "en": 0.983,
+          "hi": 0.783,
+          "ta": 0.817,
           "ml": 0.767
+        }
+      },
+      {
+        "model": "Hybrid + personal",
+        "precision": 0.812,
+        "by_language": {
+          "en": 0.933,
+          "hi": 0.783,
+          "ta": 0.783,
+          "ml": 0.75
         }
       }
     ]

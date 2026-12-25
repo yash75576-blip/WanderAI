@@ -143,17 +143,23 @@ WORDING = [
 
 def evaluate_wording(catalog: Catalog, k: int = 10) -> dict:
     """Share of the top 10 activities that belong to the category the request describes."""
+    # Someone with a strong taste for quiet places in South India must still get what they ask for.
+    fan = Profile.from_app(
+        {"preferred_categories": ["Relaxation", "Culture"], "preferred_locations": ["South India"]},
+        [("liked_place", i.id) for i in catalog.items.values() if i.city.name in ("Alleppey", "Munnar")][:10],
+    )
     engines = {
-        "Hybrid without AI model": Recommender(catalog, use_model=False),
-        "Hybrid": Recommender(catalog),
+        "Hybrid without AI model": (Recommender(catalog, use_model=False), None),
+        "Hybrid": (Recommender(catalog), None),
+        "Hybrid + personal": (Recommender(catalog), fan),
     }
     pool = [i for i in catalog.items.values() if i.type == "poi"]
     metrics = []
-    for name, engine in engines.items():
+    for name, (engine, profile) in engines.items():
         by_language = defaultdict(list)
         for category, *texts in WORDING:
             for language, text in zip(("en", "hi", "ta", "ml"), texts):
-                top = engine.rank(pool, parse(catalog, text))[:k]
+                top = engine.rank(pool, parse(catalog, text), profile)[:k]
                 by_language[language].append(sum(category in s.item.kinds for s in top) / k)
         metrics.append(
             {

@@ -102,3 +102,12 @@ def test_a_new_like_changes_what_comes_next(catalog):
     reason = "Because you liked Elephant Camp in Srinagar"
     assert any(reason == r["text"] for entry in top for r in entry.reasons)
     assert camp.id not in {entry.item.id for entry in top}
+
+
+def test_a_search_follows_the_request_before_personal_taste(catalog):
+    beach_fan = Profile.from_app(
+        {"preferred_categories": ["Relaxation"], "preferred_locations": ["South India"]},
+        [("liked_place", i.id) for i in catalog.items.values() if i.city.name == "Alleppey"][:5],
+    )
+    results = Recommender(catalog).recommend("wildlife safari", profile=beach_fan, k=8)
+    assert all("wildlife" in entry.item.kinds for entry in results)

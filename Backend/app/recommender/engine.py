@@ -24,6 +24,7 @@ WEIGHTS = {
     "interest": 0.8,
     "region": 1.0,
 }
+TASTE = {"personal", "interest", "region"}
 KEPT = {"save", "like", "book", "saved_place", "liked_place"}
 DISMISSALS = {"dismiss", "disliked_place"}
 
@@ -72,8 +73,9 @@ class Recommender:
         intent = parse(self.catalog, query, filters)
         pool = [i for i in self.catalog.items.values() if self._allowed(i, intent)]
         ranked = self.rank(pool, intent, profile)
-        # With no destination in mind, one city or category should not fill the page.
-        return ranked[:k] if intent.city else self._spread(ranked, k)
+        # With no destination in mind, one city should not fill the page. When just browsing, nor should
+        # one category, but a search for wildlife should be free to return only wildlife.
+        return ranked[:k] if intent.city else self._spread(ranked, k, mix_categories=not intent.text)
 
     @staticmethod
     def _allowed(item: Item, intent: Intent) -> bool:
@@ -105,9 +107,9 @@ class Recommender:
 
         text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
         top_text = max(text.values(), default=0) or 1
-        # E5 similarities sit in a narrow band, so they are stretched to 0..1 across the candidates.
+        # E5 similarities sit in a narrow band, so average becomes 0 and the best candidate 1.
         meaning = self.index.similarity(intent.text) if self.index and intent.text else {}
-        low = min((meaning[i.id] for i in pool), default=0) if meaning else 0
+        low = float(np.mean([meaning[i.id] for i in pool])) if meaning and pool else 0
         high = max((meaning[i.id] for i in pool), default=0) if meaning else 0
 
         scored = []
@@ -137,8 +139,8 @@ class Recommender:
             if text:
                 parts["text"] = text[item.id] / top_text
             if high > low:
-                parts["meaning"] = (meaning[item.id] - low) / (high - low)
-                if parts["meaning"] >= 0.8 and not parts.get("concept"):
+                parts["meaning"] = max(0.0, (meaning[item.id] - low) / (high - low))
+                if parts["meaning"] >= 0.7 and not parts.get("concept"):
                     because("semantic", "Close in meaning to your request")
 
             limits = self._limits(item, intent, profile, because)
@@ -171,6 +173,9 @@ class Recommender:
                 if not intent.city:
                     because("personal", f"In {item.city.region}, one of your preferred regions")
 
+            if intent.text:
+                for name in TASTE & parts.keys():
+                    parts[name] *= 0.1  # a search follows the request first, then taste
             score = sum(WEIGHTS[name] * value for name, value in parts.items())
             if item.id in dismissed:
                 score -= 10
@@ -212,11 +217,11 @@ class Recommender:
         return checks
 
     @staticmethod
-    def _spread(ranked: list[Scored], k: int) -> list[Scored]:
+    def _spread(ranked: list[Scored], k: int, mix_categories: bool) -> list[Scored]:
         cities, kinds, chosen, later = Counter(), Counter(), [], []
         for entry in ranked:
             city, kind = entry.item.city.id, entry.item.category
-            if cities[city] < 3 and kinds[kind] < 4:
+            if cities[city] < 3 and (kinds[kind] < 4 or not mix_categories):
                 cities[city] += 1
                 kinds[kind] += 1
                 chosen.append(entry)
