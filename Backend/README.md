@@ -17,6 +17,8 @@ Copy `.env.example` to `.env`. Every setting is optional in development. In any 
 | `engine.py` | Combines everything into a ranking with reasons |
 | `evaluate.py` | Measures it and writes `data/evaluation.json`, which the website shows |
 
+`app/planner.py` builds the day-by-day trips. Its module notes explain the algorithm.
+
 If the dataset changes, run `semantic`, `model` and `evaluate` again, in that order.
 
 ## Tests

@@ -6,6 +6,8 @@ import Home from './pages/Home';
 import ProfilePanel from './pages/ProfilePanel';
 import EvaluationDashboard from './pages/EvaluationDashboard';
 import Login from './pages/Login';
+import TripPlanner from './pages/TripPlanner';
+import HowItWorks from './pages/HowItWorks';
 
 const AuthWrapper = ({ children }) => {
   const { profile, loading } = useAppContext();
@@ -24,6 +26,8 @@ function App() {
       <Route path="/" element={<AuthWrapper><Layout /></AuthWrapper>}>
         <Route path="explore" element={<Home />} />
         <Route path="profile" element={<ProfilePanel />} />
+        <Route path="plan" element={<TripPlanner />} />
+        <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="evaluate" element={<EvaluationDashboard />} />
       </Route>
     </Routes>

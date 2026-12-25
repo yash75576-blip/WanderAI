@@ -1,16 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { Compass, Sparkles, Map, Wallet } from 'lucide-react';
+import { Compass, House, Sparkles, Map, Wallet, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getCities } from '../api/wanderai';
+import CitySelect from './CitySelect';
 
-export default function OnboardingFlow() {
+// Asks a new traveller for their preferences. With `initial` and `onClose` it edits existing ones.
+export default function OnboardingFlow({ initial, onClose }) {
   const { completeOnboarding } = useAppContext();
   const [step, setStep] = useState(1);
   const [preferences, setPreferences] = useState({
-    categories: [],
-    budget: 25000,
-    regions: []
+    homeCity: initial?.homeCity ?? '',
+    categories: initial?.categories ?? [],
+    budget: initial?.budget ?? 25000,
+    regions: initial?.regions ?? []
   });
+  const [cities, setCities] = useState([]);
+
+  useEffect(() => {
+    getCities().then(setCities).catch(() => {}); // the question is optional
+  }, []);
 
   const MIN_BUDGET = 5000;
   const MID_BUDGET = 25000;
@@ -27,9 +36,9 @@ export default function OnboardingFlow() {
     return ((value - MIN_BUDGET) / (MAX_BUDGET - MIN_BUDGET)) * 100;
   };
 
-  const handleNext = () => {
-    if (step < 3) setStep(step + 1);
-    else completeOnboarding(preferences);
+  const handleNext = async () => {
+    if (step < 4) setStep(step + 1);
+    else if (await completeOnboarding(preferences)) onClose?.();
   };
 
   const toggleSelection = (key, value) => {
@@ -54,6 +63,11 @@ export default function OnboardingFlow() {
         
         {/* Header - Dark Green to match Home */}
         <div className="bg-[#1E3B34] pt-10 pb-8 px-8 text-white text-center relative overflow-hidden">
+          {onClose && (
+            <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 z-20 p-2 text-white/70 hover:text-white">
+              <X size={20} />
+            </button>
+          )}
           {/* Subtle logo background mark */}
           <div className="absolute -top-12 -right-12 opacity-10 rotate-[15deg]">
             <Compass size={140} strokeWidth={2.5} />
@@ -70,8 +84,32 @@ export default function OnboardingFlow() {
         <div className="p-8 flex-1 flex flex-col justify-center overflow-hidden">
           <AnimatePresence mode="wait">
             {step === 1 && (
-              <motion.div 
+              <motion.div
                 key="step-1"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.25 }}
+              >
+                <label htmlFor="home-city" className="text-[17px] font-bold text-[#1E3B34] mb-3 flex items-center gap-2.5 tracking-tight">
+                  <House size={20} /> Which city is closest to home?
+                </label>
+                <p className="text-sm text-gray-500 mb-5">
+                  This helps the most with your first suggestions. You can leave it out.
+                </p>
+                <CitySelect
+                  id="home-city"
+                  cities={cities}
+                  value={preferences.homeCity}
+                  onChange={(homeCity) => setPreferences({ ...preferences, homeCity })}
+                  empty="I'd rather not say"
+                />
+              </motion.div>
+            )}
+
+            {step === 2 && (
+              <motion.div 
+                key="step-2"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -100,9 +138,9 @@ export default function OnboardingFlow() {
               </motion.div>
             )}
 
-            {step === 2 && (
+            {step === 3 && (
               <motion.div 
-                key="step-2"
+                key="step-3"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -149,9 +187,9 @@ export default function OnboardingFlow() {
               </motion.div>
             )}
 
-            {step === 3 && (
+            {step === 4 && (
               <motion.div 
-                key="step-3"
+                key="step-4"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
@@ -185,7 +223,7 @@ export default function OnboardingFlow() {
         {/* Footer */}
         <div className="p-6 border-t border-gray-100 flex justify-between items-center bg-white">
           <div className="flex gap-2 items-center pl-2">
-            {[1, 2, 3].map(i => (
+            {[1, 2, 3, 4].map(i => (
               <motion.div 
                 key={i} 
                 animate={{ width: i === step ? 24 : 6 }}
@@ -204,7 +242,7 @@ export default function OnboardingFlow() {
             onClick={handleNext}
             className="bg-[#1E3B34] hover:bg-[#152a25] text-white px-7 py-2.5 rounded-xl text-[14px] font-semibold shadow-sm transition-colors"
           >
-            {step === 3 ? 'Start Exploring' : 'Next'}
+            {step < 4 ? 'Next' : onClose ? 'Save' : 'Start Exploring'}
           </motion.button>
         </div>
 

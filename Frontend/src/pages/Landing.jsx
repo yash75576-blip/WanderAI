@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { PhotoLabel } from '../components/PlaceArt';
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -126,11 +127,13 @@ export default function Landing() {
             <motion.img 
               whileHover={{ scale: 1.03 }}
               transition={{ duration: 0.7 }}
-              src="https://images.unsplash.com/photo-1542332213-9b5a5a3fad35?q=80&w=1200&auto=format&fit=crop" 
-              alt="Mountain view" 
+              src="/cities/alleppey.webp"
+              alt="A houseboat on the backwaters near Alleppey, Kerala" 
               className="w-full h-full object-cover"
             />
             
+            <PhotoLabel city="Alleppey" credit className="absolute bottom-4 right-6 text-right" />
+
             {/* Top Right Tag */}
             <div className="absolute top-6 right-6 bg-[#E99665] text-[#1E3B34] px-4 py-1.5 rounded-full text-xs font-bold tracking-widest backdrop-blur-md bg-opacity-90 shadow-md">
               01 / CURIOUS
@@ -263,7 +266,7 @@ export default function Landing() {
             <span className="font-medium text-lg tracking-tight text-[#1E3B34]">wanderai</span>
           </div>
           <div className="text-[#1E3B34]/60 text-xs font-medium">
-            © 2025 WanderAI · Travel at your own pace.
+            © 2026 WanderAI · Travel at your own pace.
           </div>
         </div>
       </footer>

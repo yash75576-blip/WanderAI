@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { getEvaluation } from '../api/wanderai';
 import { BarChart3, Loader2 } from 'lucide-react';
 
-function BarList({ title, note, rows, field, percent = false }) {
+function BarList({ title, note, rows, field, percent = false, max = 1 }) {
   return (
     <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
       <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
@@ -15,11 +15,11 @@ function BarList({ title, note, rows, field, percent = false }) {
             <div className="flex justify-between items-end mb-2">
               <span className="font-semibold text-gray-700">{row.model}</span>
               <span className="font-bold text-gray-900 text-lg">
-                {percent ? `${(row[field] * 100).toFixed(1)}%` : row[field].toFixed(2)}
+                {percent ? `${(row[field] * 100).toFixed(1)}%` : row[field].toFixed(max === 1 ? 2 : 1)}
               </span>
             </div>
             <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${row[field] * 100}%` }} />
+              <div className="h-full rounded-full bg-brand-500" style={{ width: `${(row[field] / max) * 100}%` }} />
             </div>
           </div>
         ))}
@@ -67,11 +67,18 @@ export default function EvaluationDashboard() {
         field="precision"
       />
       <BarList
-        title="Next place predicted in the top 10"
-        note={`Each of ${data.next_place.users} travellers' latest new place was hidden, then predicted from earlier behaviour.`}
+        title="Next city predicted in the top 5"
+        note={`Each of ${data.next_place.users} travellers' latest new place was hidden, then predicted. This dataset spreads visits evenly within a home region, so the estimated limit is about ${Math.round(data.next_place.estimated_limit * 100)}%.`}
         rows={data.next_place.metrics}
-        field="hit_rate_at_10"
+        field="destination_in_top_5"
         percent
+      />
+      <BarList
+        title="Activities in a three-day trip"
+        note={`One trip to each of ${data.planner.trips} cities, with the same opening hours, travel times and lunch breaks for every method.`}
+        rows={data.planner.metrics}
+        field="activities"
+        max={15}
       />
     </div>
   );

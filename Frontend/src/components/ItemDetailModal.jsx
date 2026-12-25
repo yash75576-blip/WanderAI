@@ -1,6 +1,6 @@
 import { X, Sparkles, MapPin, Heart, Bookmark, ArrowRight } from 'lucide-react';
 import { formatPrice } from '../utils/price';
-import PlaceArt from './PlaceArt';
+import PlaceArt, { PhotoLabel } from './PlaceArt';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -30,7 +30,8 @@ export default function ItemDetailModal({ item, onClose }) {
           >
             {/* Left: Image & Quick Actions */}
             <div className="w-full md:w-5/12 relative aspect-square md:aspect-auto">
-              <PlaceArt category={item.category} iconSize={96} className="w-full h-full min-h-[240px]" />
+              <PlaceArt city={item.city} category={item.category} iconSize={96} className="w-full h-full min-h-[240px] md:absolute md:inset-0" />
+              <PhotoLabel city={item.city} credit className="absolute top-4 right-4 left-16 md:left-4 text-right md:text-left" />
               <motion.button 
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}

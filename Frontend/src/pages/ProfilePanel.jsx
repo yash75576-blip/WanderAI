@@ -3,14 +3,19 @@ import { useAppContext } from '../context/AppContext';
 import { User, Settings, Bookmark, Loader2, Edit2, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PlaceArt from '../components/PlaceArt';
+import OnboardingFlow from '../components/OnboardingFlow';
+import { getCities } from '../api/wanderai';
 
 export default function ProfilePanel() {
   const { profile, savedPlaces, updateProfile, refreshSavedPlaces } = useAppContext();
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
+  const [editingPrefs, setEditingPrefs] = useState(false);
+  const [cities, setCities] = useState([]);
 
   useEffect(() => {
     refreshSavedPlaces();
+    getCities().then(setCities).catch(() => {});
   }, []);
 
   if (!profile) {
@@ -86,9 +91,17 @@ export default function ProfilePanel() {
         >
           <div className="flex items-center gap-2 mb-6 text-xl font-bold text-gray-900">
             <Settings className="text-[#E99665]" /> Current Preferences
+            <button onClick={() => setEditingPrefs(true)} className="ml-auto text-sm font-semibold text-[#1E3B34] underline underline-offset-4">
+              Change
+            </button>
           </div>
 
           <div className="space-y-6">
+            <div>
+              <p className="text-sm font-semibold text-gray-500 mb-2">Home City</p>
+              <p className="font-bold text-gray-900">{cities.find((c) => c.id === prefs.homeCity)?.name ?? 'Not set'}</p>
+            </div>
+
             <div>
               <p className="text-sm font-semibold text-gray-500 mb-2">Preferred Categories</p>
               <div className="flex flex-wrap gap-2">
@@ -156,7 +169,7 @@ export default function ProfilePanel() {
                       exit={{ opacity: 0, x: 10 }}
                       className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"
                     >
-                      <PlaceArt category={place.category} iconSize={22} className="w-12 h-12 rounded-lg shrink-0" />
+                      <PlaceArt city={place.city} category={place.category} iconSize={22} className="w-12 h-12 rounded-lg shrink-0" />
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-800 text-sm truncate">{title}</p>
                         {location && <p className="text-xs text-gray-500 truncate">{location}</p>}
@@ -169,6 +182,7 @@ export default function ProfilePanel() {
           )}
         </motion.div>
       </div>
+      {editingPrefs && <OnboardingFlow initial={prefs} onClose={() => setEditingPrefs(false)} />}
     </motion.div>
   );
 }

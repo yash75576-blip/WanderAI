@@ -1,0 +1,422 @@
+{
+  "Abu Dhabi": {
+    "landmark": "Qasr Al Hosn",
+    "author": "Peturrunar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Qasr_al_Hosn_in_2019.jpg"
+  },
+  "Agra": {
+    "landmark": "Taj Mahal",
+    "author": "Yann; edited by Jim Carter",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg"
+  },
+  "Ahmedabad": {
+    "landmark": "Sidi Saiyyed Mosque",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sidi_Saiyyed_Mosque,_Ahmedabad.jpg"
+  },
+  "Alleppey": {
+    "landmark": "Kerala backwaters",
+    "author": "Augustus Binu",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:House_Boat_DSW.jpg"
+  },
+  "Amritsar": {
+    "landmark": "Golden Temple",
+    "author": "Shagil Kannur",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Golden_Temple_of_Amrithsar_7.jpg"
+  },
+  "Aurangabad": {
+    "landmark": "Bibi Ka Maqbara",
+    "author": "Rohit Sharma",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bibi_ka_Maqbara,_Aurangabad,_Maharashtra_03.jpg"
+  },
+  "Bali": {
+    "landmark": "Pura Ulun Danu Bratan",
+    "author": "LukeTriton",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pura_Ulun_Danu_Bratan,_2022.jpg"
+  },
+  "Bangkok": {
+    "landmark": "Wat Arun",
+    "author": "Mastertongapollo",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg"
+  },
+  "Bengaluru": {
+    "landmark": "Bangalore Palace",
+    "author": "Chuggingtrails",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bangalore_Mysore_Maharaja_Palace.jpg"
+  },
+  "Bhubaneswar": {
+    "landmark": "Lingaraja Temple",
+    "author": "Satyakam Parthasarathy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lingaraj_Temple_,_Bhubaneswar.jpg"
+  },
+  "Bhuj": {
+    "landmark": "Prag Mahal",
+    "author": "Nizil Shah",
+    "license": "CC BY-SA 1.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Prag_Mahal_Bhuj.jpg"
+  },
+  "Chennai": {
+    "landmark": "Kapaleeshwarar Temple",
+    "author": "Mohan Krishnan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kapaleeswarar1.jpg"
+  },
+  "Colombo": {
+    "landmark": "Gangaramaya Temple",
+    "author": "AKS.9955",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gangaramaya_Temple.JPG"
+  },
+  "Darjeeling": {
+    "landmark": "Batasia Loop",
+    "author": "Shuvankar Sarkar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Batasia_Loop_War_Memorial_with_Kanchanjunga.jpg"
+  },
+  "Doha": {
+    "landmark": "Souq Waqif",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Souq_Waqif,_Doha,_Catar,_2013-08-05,_DD_84.JPG"
+  },
+  "Dubai": {
+    "landmark": "Burj Khalifa",
+    "author": "imran shahabuddin",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg"
+  },
+  "Gangtok": {
+    "landmark": "Rumtek Monastery",
+    "author": "Anjan Kumar Kundu",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rumtek_Monastery_alias_Dharma_Chakra_Centre_near_Gangtok,_East_Sikkim_09.jpg"
+  },
+  "Gokarna": {
+    "landmark": "Mahabaleshwar Temple",
+    "author": "Nvvchar",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Main_entry_to_the_Mahabaleshwar_Temple_at_Gokaran.jpg"
+  },
+  "Guwahati": {
+    "landmark": "Kamakhya Temple",
+    "author": "Devkmaravi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kamakhya_Temple_-_DEV_8829.jpg"
+  },
+  "Hampi": {
+    "landmark": "Virupaksha Temple",
+    "author": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Complex_of_Virupaksha_Temple,_Hampi_(04).jpg"
+  },
+  "Hyderabad": {
+    "landmark": "Charminar",
+    "author": "DidierTais",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Charminar_Hyderabad_1.jpg"
+  },
+  "Jaipur": {
+    "landmark": "Hawa Mahal",
+    "author": "Chainwit",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg"
+  },
+  "Jaisalmer": {
+    "landmark": "Jaisalmer Fort",
+    "author": "Gérard Janot",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Jaisalmer_forteresse.jpg"
+  },
+  "Jodhpur": {
+    "landmark": "Mehrangarh",
+    "author": "Sanhitasinha",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mehrangarh_Fort_sanhita.jpg"
+  },
+  "Kandy": {
+    "landmark": "Temple of the Tooth",
+    "author": "A.Savin",
+    "license": "FAL",
+    "license_url": "http://artlibre.org/licence/lal/en",
+    "source": "https://commons.wikimedia.org/wiki/File:SL_Kandy_asv2020-01_img33_Sacred_Tooth_Temple.jpg"
+  },
+  "Kathmandu": {
+    "landmark": "Boudhanath",
+    "author": "Sunuwargr",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Boudhanath_Stupa_%E2%80%93_A_Sacred_Buddhist_Monument_of_Kathmandu,_Nepal.jpg"
+  },
+  "Kochi": {
+    "landmark": "Santa Cruz Cathedral Basilica",
+    "author": "Vis M",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Basilica_-_200_MP_03.jpg"
+  },
+  "Kolkata": {
+    "landmark": "Victoria Memorial",
+    "author": "Subhrajyoti07",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Victoria_Memorial_situated_in_Kolkata.jpg"
+  },
+  "Kuala Lumpur": {
+    "landmark": "Sultan Abdul Samad Building",
+    "author": "Gerold Kogler",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Sultan_Abdul_Building.jpg"
+  },
+  "Kyoto": {
+    "landmark": "Kinkaku-ji",
+    "author": "Nacaru",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg"
+  },
+  "Leh": {
+    "landmark": "Leh Palace",
+    "author": "KennyOMG",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leh_Palace_2011.jpg"
+  },
+  "Lucknow": {
+    "landmark": "Rumi Darwaza",
+    "author": "Rishabhgpt",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rumi_Darwaza_-_DSC2797-01.jpg"
+  },
+  "Madurai": {
+    "landmark": "Meenakshi Temple",
+    "author": "எஸ்ஸார்",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:An_aerial_view_of_Madurai_city_from_atop_of_Meenakshi_Amman_temple.jpg"
+  },
+  "Male": {
+    "landmark": "Malé",
+    "author": "Shahee Ilyas",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9.jpg"
+  },
+  "Manali": {
+    "landmark": "Solang Valley",
+    "author": "Harvinder Chandigarh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Solang_Valley_,Manali,_Himachal_Pardes,_India.JPG"
+  },
+  "Mumbai": {
+    "landmark": "Gateway of India",
+    "author": "A.Savin",
+    "license": "FAL",
+    "license_url": "http://artlibre.org/licence/lal/en",
+    "source": "https://commons.wikimedia.org/wiki/File:Mumbai_03-2016_30_Gateway_of_India.jpg"
+  },
+  "Munnar": {
+    "landmark": "Munnar",
+    "author": "Kondephy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Munnar_Overview.jpg"
+  },
+  "Mysuru": {
+    "landmark": "St. Philomena's Cathedral",
+    "author": "Paweł 'pbm' Szubert",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:India_-_St._Philomena%27s_Church_02.jpg"
+  },
+  "Nainital": {
+    "landmark": "Nainital Lake",
+    "author": "Incorelabs",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Boat_and_The_Lake.jpg"
+  },
+  "New Delhi": {
+    "landmark": "India Gate",
+    "author": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:India_Gate_(All_India_War_Memorial).jpg"
+  },
+  "Ooty": {
+    "landmark": "Ooty Lake",
+    "author": "Pinakpani",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ooty_Lake_in_Tamil_Nadu_04.jpg"
+  },
+  "Panaji": {
+    "landmark": "Our Lady of the Immaculate Conception Church",
+    "author": "Sailko",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panaji,_nostra_signora_dell%27immacolata_concezione,_esterno_04.jpg"
+  },
+  "Pokhara": {
+    "landmark": "Phewa Lake",
+    "author": "Jmhullot",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Phewa_lake,_Pokhara.jpg"
+  },
+  "Pondicherry": {
+    "landmark": "Promenade Beach",
+    "author": "Karthik Easvur",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pondicherry-Rock_beach_aerial_view.jpg"
+  },
+  "Pune": {
+    "landmark": "Shaniwar Wada",
+    "author": "DesiBoy101",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_Shaniwar_Wada_illuminated.jpg"
+  },
+  "Puri": {
+    "landmark": "Jagannath Temple",
+    "author": "Prachites",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shri_Jagannath_temple.jpg"
+  },
+  "Rishikesh": {
+    "landmark": "Lakshman Jhula",
+    "author": "KaustubhNayyar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rishikesh-Lakshman_Jhula_by_Kaustubh_Nayyar.jpg"
+  },
+  "Shillong": {
+    "landmark": "Umiam Lake",
+    "author": "Vikramjit Kakati",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Umiam_Lake_-_by_Vikramjit_Kakati.png"
+  },
+  "Shimla": {
+    "landmark": "Christ Church",
+    "author": "ShashankSharma2511",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Christ_Church,_Shimla.jpg"
+  },
+  "Singapore": {
+    "landmark": "Marina Bay Sands",
+    "author": "Supanut Arunoprayote",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg"
+  },
+  "Srinagar": {
+    "landmark": "Dal Lake",
+    "author": "Suhail Skindar Sofi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dal_Lake_Hazratbal_Srinagar.jpg"
+  },
+  "Thanjavur": {
+    "landmark": "Brihadisvara Temple",
+    "author": "Original: Rainer Halama Derivative work: UnpetitproleX",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_(edit).jpg"
+  },
+  "Thimphu": {
+    "landmark": "Tashichho Dzong",
+    "author": "Bernard Gagnon",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tashichho_Dzong,_Bhutan_02.jpg"
+  },
+  "Thiruvananthapuram": {
+    "landmark": "Padmanabhaswamy Temple",
+    "author": "arijitdas.x",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Padmanabhaswamy_Temple_in_Trivandrum_India.jpg"
+  },
+  "Tirupati": {
+    "landmark": "Venkateswara Temple",
+    "author": "Nikhilb239",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tirumala_090615.jpg"
+  },
+  "Udaipur": {
+    "landmark": "Lake Palace",
+    "author": "Flicka",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Udaipur_Lake_Palace.jpg"
+  },
+  "Varanasi": {
+    "landmark": "Dashashwamedh Ghat",
+    "author": "Saaremees",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dasaswamedh_ghat-varanasi_india-andres_larin.jpg"
+  },
+  "Visakhapatnam": {
+    "landmark": "Rushikonda Beach",
+    "author": "Amit Chattopadhyay",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rushikonda_beach_view_001.jpg"
+  },
+  "Wayanad": {
+    "landmark": "Banasura Sagar Dam",
+    "author": "KSEB",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Banasurasagar_Main_Dam.jpg"
+  },
+  "Zurich": {
+    "landmark": "Grossmünster",
+    "author": "Roland zh",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grossm%C3%BCnster_-_M%C3%BCnsterhof_2014-05-23_12-08-43.JPG"
+  }
+}

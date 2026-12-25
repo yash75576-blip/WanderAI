@@ -2,7 +2,7 @@ import { Heart, Bookmark, X, Sparkles, MapPin } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { motion } from 'framer-motion';
 import { formatPrice } from '../utils/price';
-import PlaceArt from './PlaceArt';
+import PlaceArt, { PhotoLabel } from './PlaceArt';
 
 export default function RecommendationCard({ item, onClick }) {
   const { handleInteraction, likedIds, savedPlaces } = useAppContext();
@@ -40,9 +40,11 @@ export default function RecommendationCard({ item, onClick }) {
     >
       {/* Image Section */}
       <div className="relative aspect-[4/3] overflow-hidden">
-        <PlaceArt category={item.category} className="w-full h-full transition-transform duration-500 group-hover:scale-105" />
+        <PlaceArt city={item.city} category={item.category} className="w-full h-full transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"></div>
         
+        <PhotoLabel city={item.city} className="absolute bottom-3 left-4 right-4" />
+
         {/* Badges */}
         <div className="absolute top-4 left-4 flex flex-col gap-2">
           {item.isTopPick && (

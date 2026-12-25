@@ -57,6 +57,7 @@ def demo(db: Annotated[Session, Depends(get_db)]) -> TokenResponse:
     """A private throwaway account with some travel history, deleted a day later."""
     yesterday = datetime.now(timezone.utc) - timedelta(days=1)
     db.execute(delete(User).where(User.email.like(f"%@{DEMO_DOMAIN}"), User.created_at < yesterday))
+    catalog = get_catalog(settings.catalog_db_path)
     user = User(
         name="Demo Traveller",
         email=f"{secrets.token_hex(8)}@{DEMO_DOMAIN}",
@@ -67,10 +68,10 @@ def demo(db: Annotated[Session, Depends(get_db)]) -> TokenResponse:
     db.add(
         Preference(
             user_id=user.id, preferred_categories=["Relaxation", "Culture"], budget_min=0, budget_max=20000,
-            preferred_locations=["South India"],
+            preferred_locations=["South India"], extra_data={"home_city": catalog.match_city("Kochi").id},
         )
     )
-    items = get_catalog(settings.catalog_db_path).items.values()
+    items = catalog.items.values()
     for city in DEMO_HISTORY:
         place = next(i for i in items if i.city.name == city and i.type == "poi")
         db.add(Interaction(user_id=user.id, interaction_type="liked_place", place_id=place.id))

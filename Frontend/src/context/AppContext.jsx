@@ -14,6 +14,7 @@ function normalizePlaceItem(raw) {
   return {
     id: raw.id,
     title: raw.title ?? raw.name ?? 'Unknown Place',
+    city: raw.city,
     location: raw.location ?? (raw.city ? `${raw.city}${raw.region ? ', ' + raw.region : ''}` : ''),
     category: raw.category ?? 'General',
     rating: raw.rating ?? null,
@@ -39,7 +40,8 @@ function buildProfile(user, prefs) {
     prefs &&
     (prefs.preferred_categories?.length > 0 ||
       prefs.preferred_locations?.length > 0 ||
-      prefs.budget_max != null);
+      prefs.budget_max != null ||
+      prefs.metadata?.home_city);
 
   return {
     // From UserRead
@@ -53,6 +55,7 @@ function buildProfile(user, prefs) {
       categories: prefs?.preferred_categories ?? [],
       budget: prefs?.budget_max ?? prefs?.budget_min ?? 20000,
       regions: prefs?.preferred_locations ?? [],
+      homeCity: prefs?.metadata?.home_city ?? '',
       // Keep full prefs available for the API layer
       _full: prefs,
     },
@@ -180,7 +183,7 @@ export const AppProvider = ({ children }) => {
 
   // ── Onboarding ──────────────────────────────────────────────────────────────
   const completeOnboarding = useCallback(async (onboardingPrefs) => {
-    // onboardingPrefs from OnboardingFlow: { categories, budget, regions }
+    // onboardingPrefs from OnboardingFlow: { homeCity, categories, budget, regions }
     const payload = {
       preferred_categories: onboardingPrefs.categories ?? [],
       budget_min: 0,
@@ -189,7 +192,7 @@ export const AppProvider = ({ children }) => {
       preferred_locations: onboardingPrefs.regions ?? [],
       interests: [],
       age_group: null,
-      metadata: {},
+      metadata: onboardingPrefs.homeCity ? { home_city: onboardingPrefs.homeCity } : {},
     };
     try {
       const prefs = await api.updatePreferences(payload);
@@ -197,8 +200,10 @@ export const AppProvider = ({ children }) => {
       setProfile(buildProfile(user, prefs));
       // Fire initial recommendations after onboarding
       await performSearch('Discover', {});
+      return true;
     } catch {
       showToast('Could not save preferences — please try again.');
+      return false;
     }
   }, [showToast]);
 

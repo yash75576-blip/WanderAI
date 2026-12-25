@@ -1,12 +1,20 @@
 # WanderAI
 
-A travel recommender that ranks 1,260 hotels, activities and tour packages, understands requests in English, Hindi, Tamil and Malayalam, and says why it suggested each one. Both of its models run inside the app, with no calls to outside AI services.
+A travel recommender that ranks 1,260 hotels, activities and tour packages, understands requests in English, Hindi, Tamil and Malayalam, says why it suggested each one, and plans the trip day by day. Both of its models run inside the app, with no calls to outside AI services.
 
 ![Suggestions with a reason for each place](docs/suggestions.jpg)
 
-A Tamil search for "I want to see elephants and tigers". None of these words are in the app's word list, so the language model finds the match:
+A three-day plan, fitted around opening hours, closed days, travel, lunch and the budget:
+
+![Day-by-day trip plan for Jaipur](docs/trip-plan.jpg)
+
+A Tamil search for "I want to see elephants and tigers". None of these words are in the app's word list, so the language model finds the match (taken before the city photos were added):
 
 ![Tamil search returning elephant camps](docs/tamil-search.jpg)
+
+The app's "How it works" page lets visitors question the trained model directly:
+
+![Live predictions for a traveller from Kochi](docs/how-it-works.jpg)
 
 ## How it works
 
@@ -19,12 +27,14 @@ flowchart LR
     A --> M[Our suggestion model<br/>two-tower network]
     C[(APS-04 travel dataset)] --> Q & S & M
     Q & S & M --> R[Ranker with reasons] --> U
+    R --> P[Trip planner] --> U
 ```
 
-- **Suggestion model:** a two-tower network written and trained from scratch in NumPy on 12,339 traveller interactions. It learns which places suit a traveller from where they have been. The gradients are checked against finite differences in the tests.
+- **Suggestion model:** a two-tower network written and trained from scratch in NumPy on 12,339 traveller interactions. It learns which places suit a traveller from their home city and where they have been. The gradients are checked against finite differences in the tests.
 - **Language model:** the pretrained `multilingual-e5-small`, run on the CPU through ONNX. It matches requests to places by meaning.
 - **Query reader:** picks out the city, price, star rating, duration and negations ("not crowded").
 - **Ranker:** combines these signals with keyword search. A search follows the request first, then personal taste. Likes, saves and skips change the next suggestions straight away.
+- **Trip planner:** dynamic programming over every group of a city's activities. For each day it finds the groups that can be finished in time, then joins the days without repeats and keeps the best total within the budget. The tests compare it with trying every order and every split on smaller cases.
 
 ## Measured results
 
@@ -34,11 +44,23 @@ Run `python -m app.recommender.evaluate` in `Backend/` to reproduce these.
 
 | Method | Right city in the top 5 |
 |---|---|
-| Popularity | 7.8% |
+| Popularity (what a new traveller would get otherwise) | 7.8% |
 | Most visited cities | 28.7% |
-| **Our model, history only (as in the app)** | **36.0%** |
-| Our model, home city also known | 38.0% |
+| **Our model, history only** | **36.0%** |
+| **Our model, home city only (a new traveller)** | **38.3%** |
+| Our model, both | 38.0% |
 | Simple rule: home city, then home region | 38.8% |
+| Estimated limit for this dataset | about 40% |
+
+The app asks new travellers for their home city because of this result.
+
+**Trip planning.** One three-day trip to each of the 60 cities, with the same hours, travel times and lunch breaks for every method.
+
+| Method | Activities per trip | Travel per activity |
+|---|---|---|
+| **Our planner** | **11.5** | 24 min |
+| Nearest activity first | 9.2 | 20 min |
+| Best match first | 8.4 | 34 min |
 
 **Search.** The first column is ranking quality (NDCG) on the dataset's 120 labelled queries. The second is the share of the top 10 in the right category, for 24 everyday requests in four languages.
 
@@ -53,8 +75,10 @@ What these numbers do not show:
 
 - The 120 queries' labels mostly reward being in the right city, so a plain city filter does as well as the full engine.
 - The 24 everyday requests were written for this project and also used to check ranking changes. Treat that column as a sanity check, not a benchmark.
-- If the traveller's home city is known, a simple rule matches the trained model. The model's advantage is when only their history is known.
-- The dataset is synthetic. It has no photos, hotel amenities or exchange rates, so the app shows category artwork, cannot filter by amenity, and applies rupee budgets only to rupee prices.
+- If the home city is known, a simple rule does as well as the trained model. Within a home region the dataset spreads visits evenly between cities, so there is little left to learn. The limit above assumes exactly that spread.
+- Two further ideas did not help and were left out: training on shortened histories, and learning the search ranking from the labelled queries. On queries it had not seen, the learned ranking scored 0.65 against 0.66 for the current one.
+- The planner is optimal for its own rules. Its travel times are estimates from straight-line distance.
+- The dataset is synthetic. It has no photos, hotel amenities or exchange rates, so the app shows labelled photos of the real city instead of the made-up place, cannot filter by amenity, and applies rupee budgets only to rupee prices.
 
 ## Run it
 
@@ -86,4 +110,4 @@ The `Dockerfile` builds one container that serves the website and the API on `PO
 
 ## Credits
 
-Dataset: Kognivera Hackathon 2026, problem APS-04 (synthetic). Language model: [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), MIT licence.
+Dataset: Kognivera Hackathon 2026, problem APS-04 (synthetic). Language model: [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), MIT licence. City photos: Wikimedia Commons, resized, each with its author and licence in [`cityPhotos.json`](Frontend/src/data/cityPhotos.json) and on the "How it works" page.

@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Compass, Home, Bookmark, BarChart3, LogOut, Sparkles } from 'lucide-react';
+import { Compass, Home, Bookmark, BarChart3, CalendarDays, Lightbulb, LogOut, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppContext } from '../context/AppContext';
 import SessionToast from './SessionToast';
@@ -16,8 +16,10 @@ export default function Layout() {
 
   const navItems = [
     { path: '/explore', icon: Home, label: 'Discover' },
+    { path: '/plan', icon: CalendarDays, label: 'Plan a trip' },
     { path: '/profile', icon: Bookmark, label: 'Saved places' },
-    { path: '/evaluate', icon: BarChart3, label: 'How well it works' }
+    { path: '/how-it-works', icon: Lightbulb, label: 'How it works' },
+    { path: '/evaluate', icon: BarChart3, label: 'Results' }
   ];
 
   const currentDate = new Date().toLocaleDateString('en-GB', { 

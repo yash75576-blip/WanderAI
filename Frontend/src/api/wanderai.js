@@ -47,6 +47,22 @@ export const updatePreferences = (prefs) =>
 export const getRecommendations = (query = null, filters = {}, context = {}) =>
   client.post('/recommendations', { query, filters, context }).then((r) => r.data);
 
+// ─── Cities and trip plans ───────────────────────────────────────────────────
+
+export const getCities = () =>
+  client.get('/cities').then((r) => r.data);
+
+/** The trained model's most likely destinations for a home city and visited city ids. */
+export const getLikelyCities = (home, visited = []) => {
+  const params = new URLSearchParams(visited.map((id) => ['visited', id]));
+  if (home) params.set('home', home);
+  return client.get(`/cities/likely?${params}`).then((r) => r.data);
+};
+
+/** @param {Object} trip  city_id, start_date, days, pace, travellers, budget, exclude */
+export const planTrip = (trip) =>
+  client.post('/plans', trip).then((r) => r.data);
+
 // ─── Evaluation ───────────────────────────────────────────────────────────────
 
 export const getEvaluation = () =>

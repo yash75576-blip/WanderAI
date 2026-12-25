@@ -171,7 +171,7 @@ class Recommender:
                     because("personal", f"In {home.region}, close to home")
                 elif not intent.city and personal[item.id] >= 0.8:
                     because("personal", "Suggested by travel patterns similar to yours")
-            if match := sorted(item.kinds & profile.interests):
+            if match := sorted(item.kinds & profile.interests, key=lambda m: ("_" in m, m)):
                 parts["interest"] = 1
                 because("personal", f"Fits your interest in {match[0].replace('_', ' ')}")
             if region_key(item.city.region) in profile.regions:
