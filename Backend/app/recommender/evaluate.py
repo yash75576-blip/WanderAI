@@ -1,15 +1,17 @@
 """Measures the engine on the APS-04 dataset. Run from Backend/:  python -m app.recommender.evaluate
 
-Three tests, because they answer different questions:
+Four tests, because they answer different questions:
 1. The 120 shared queries with graded labels: does search return relevant items?
 2. Next-place prediction on user histories: does personalisation help?
 3. Everyday wording in four languages, written for this project: does the AI model understand requests
    that the word list does not cover? It is small and self-written, so treat it as a sanity check.
+4. Three-day trips to every city: does the planner fit in more than simple rules do?
 """
 import json
 import math
 import random
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 from statistics import mean
 
@@ -116,15 +118,34 @@ def evaluate_next_place(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
         match = space.matches(traveller)
         return match[:, 5] + 0.5 * match[:, 6] + quality
 
+    # The dataset spreads visits evenly over the cities of a traveller's home region, so even knowing the
+    # exact chances of "home city", "home region" and "elsewhere" would only score this much.
+    city_region = np.zeros(len(space.cities), dtype=int)
+    city_region[space.city] = space.region
+    seen = train + validation
+    p_home = np.mean([space.city[g] == t.home_city for t, g, *_ in seen])
+    p_region = np.mean([space.region[g] == city_region[t.home_city] for t, g, *_ in seen]) - p_home
+
+    def best_possible(home: int) -> float:
+        near = city_region == city_region[home]
+        chance = np.full(len(near), (1 - p_home - p_region) / (~near).sum())
+        chance[near] = p_region / max(near.sum() - 1, 1)
+        chance[home] = p_home
+        return np.sort(chance)[-5:].sum()
+
     variants = {
         "Popularity": lambda *_: popularity,
         "Most visited cities": lambda t, *_: space.matches(t)[:, 0] + quality,
         "Home city, then home region": region_rule,
-        "Our model, history only (as in the app)": lambda t, *_: model.scores(Traveller(t.history)),
+        "Our model, history only": lambda t, *_: model.scores(Traveller(t.history)),
+        "Our model, home city only (new traveller)": lambda t, *_: model.scores(
+            Traveller([], t.home_city, t.regions)
+        ),
         "Our model": lambda t, *_: model.scores(t),
     }
     return {
         "users": len(test),
+        "estimated_limit": round(float(np.mean([best_possible(t.home_city) for t, *_ in test])), 3),
         "training_examples": len(train) + len(validation),
         "metrics": [{"model": name, **measure(score, space, test)} for name, score in variants.items()],
     }
@@ -171,11 +192,67 @@ def evaluate_wording(catalog: Catalog, k: int = 10) -> dict:
     return {"requests": len(WORDING) * 4, "metrics": metrics}
 
 
+def evaluate_planner(catalog: Catalog, days: int = 3) -> dict:
+    """The optimiser against two simple ways to fill the same days, on one trip to every city."""
+    from app import planner
+
+    start = date(2027, 1, 1)
+    totals = defaultdict(lambda: [0, 0.0, 0])  # activities, match, travel minutes
+    for city in catalog.cities.values():
+        items = [i for i in catalog.items.values() if i.city.id == city.id and i.type == "poi"]
+        value = np.array([0.4 + 0.6 * i.quality for i in items])
+        weekdays = [(start.weekday() + n) % 7 for n in range(days)]
+        routes = [planner.day_routes(items, city, w, "balanced") for w in weekdays]
+        sets = planner.combine(routes, value, np.zeros(len(items), dtype=int), None)
+        plans = {"Our planner": [planner.order(r, items, city, m) for r, m in zip(routes, sets)]}
+
+        def simple(prefer):
+            """Always go to the preferred activity that still fits in the day."""
+            left, plan = set(range(len(items))), []
+            for weekday in weekdays:
+                route = []
+                while options := [
+                    n for n in left if weekday not in items[n].closed_days and _fits([items[r] for r in [*route, n]], city)
+                ]:
+                    here = items[route[-1]] if route else city
+                    route.append(min(options, key=lambda n: prefer(n, here)))
+                    left.discard(route[-1])
+                plan.append(route)
+            return plan
+
+        plans["Best match first"] = simple(lambda n, here: -value[n])
+        plans["Nearest first"] = simple(lambda n, here: planner.travel_minutes(here, items[n]))
+        for name, plan in plans.items():
+            row = totals[name]
+            for route in plan:
+                stops, _ = planner.timetable([items[n] for n in route], city, "balanced")
+                row[0] += len(route)
+                row[1] += float(value[route].sum()) if route else 0
+                row[2] += sum(s["travel"] for s in stops)
+    trips = len(catalog.cities)
+    return {
+        "trips": trips, "days": days,
+        "metrics": [
+            {"model": name, "activities": round(n / trips, 1), "match": round(match / trips, 2),
+             "travel_minutes_per_activity": round(travel / n, 1)}
+            for name, (n, match, travel) in totals.items()
+        ],
+    }
+
+
+def _fits(route, base) -> bool:
+    from app import planner
+
+    stops, back = planner.timetable(route, base, "balanced")
+    return back <= planner.PACE["balanced"][1] and stops[-1]["end"] <= (stops[-1]["item"].closes or 24 * 60)
+
+
 def main() -> None:
     catalog = get_catalog()
     profiles = load_profiles(catalog)
     report = {"search": evaluate_queries(catalog, profiles), "next_place": evaluate_next_place(catalog, profiles)}
     report["wording"] = evaluate_wording(catalog)
+    report["planner"] = evaluate_planner(catalog)
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

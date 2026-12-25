@@ -50,6 +50,10 @@ class Item:
     rating: float | None = None
     stars: int | None = None
     duration_minutes: int | None = None
+    # Minutes after midnight, or None when the dataset does not list them.
+    opens: int | None = None
+    closes: int | None = None
+    closed_days: frozenset[int] = frozenset()  # 0 = Monday, like date.weekday()
     tags: list[str] = field(default_factory=list)
     tokens: Counter = field(default_factory=Counter)
     length: int = 0
@@ -60,6 +64,10 @@ def distance_km(a: City, b: City) -> float:
     dlat, dlng = lat2 - lat1, math.radians(b.lng - a.lng)
     h = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlng / 2) ** 2
     return 12742 * math.asin(math.sqrt(h))
+
+
+def _minutes(clock: str | None) -> int | None:
+    return int(clock[:2]) * 60 + int(clock[3:5]) if clock else None
 
 
 def _label(value: str) -> str:
@@ -124,6 +132,8 @@ class Catalog:
                     _label(r["poi_category"]), Decimal(r["entry_cost"]), r["currency"],
                     (r["popularity_score"] + r["value_score"]) / 200, r["description"], r["lat"], r["lng"],
                     duration_minutes=r["typical_duration_minutes"], tags=[_label(t) for t in tags],
+                    opens=_minutes(r["opens_at"]), closes=_minutes(r["closes_at"]),
+                    closed_days=frozenset(int(d) for d in (r["closed_days"] or "").split(",") if d.strip()),
                 )
             )
         for r in db.execute("SELECT * FROM tour_packages WHERE status = 'active'"):
@@ -136,6 +146,7 @@ class Catalog:
                 )
             )
 
+        self.currencies = {i.city.id: i.currency for i in self.items.values()}
         n = len(self.items)
         self.avg_len = sum(i.length for i in self.items.values()) / n
         frequency = Counter(t for i in self.items.values() for t in i.tokens)

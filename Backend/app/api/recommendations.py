@@ -17,12 +17,7 @@ from app.schemas.recommendation import RecommendationRequest, RecommendationResp
 router = APIRouter()
 
 
-@router.post("", response_model=RecommendationResponse)
-def recommend_places(
-    payload: RecommendationRequest,
-    current_user: Annotated[User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
-) -> RecommendationResponse:
+def load_profile(db: Session, current_user: User) -> Profile:
     preference = db.query(Preference).filter(Preference.user_id == current_user.id).first()
     recent = (
         db.query(Interaction.interaction_type, Interaction.place_id)
@@ -31,10 +26,19 @@ def recommend_places(
         .limit(200)
         .all()
     )
-    profile = Profile.from_app(
+    return Profile.from_app(
         PreferenceRead.model_validate(preference).model_dump() if preference else None,
         [(event, place_id) for event, place_id in reversed(recent)],
     )
+
+
+@router.post("", response_model=RecommendationResponse)
+def recommend_places(
+    payload: RecommendationRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> RecommendationResponse:
+    profile = load_profile(db, current_user)
     try:
         engine = Recommender(get_catalog(settings.catalog_db_path))
     except FileNotFoundError as exc:

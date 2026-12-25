@@ -104,6 +104,7 @@
   },
   "next_place": {
     "users": 600,
+    "estimated_limit": 0.402,
     "training_examples": 8655,
     "metrics": [
       {
@@ -125,10 +126,16 @@
         "mrr": 0.033
       },
       {
-        "model": "Our model, history only (as in the app)",
+        "model": "Our model, history only",
         "destination_in_top_5": 0.36,
         "hit_rate_at_10": 0.05,
         "mrr": 0.029
+      },
+      {
+        "model": "Our model, home city only (new traveller)",
+        "destination_in_top_5": 0.383,
+        "hit_rate_at_10": 0.052,
+        "mrr": 0.027
       },
       {
         "model": "Our model",
@@ -170,6 +177,30 @@
           "ta": 0.783,
           "ml": 0.75
         }
+      }
+    ]
+  },
+  "planner": {
+    "trips": 60,
+    "days": 3,
+    "metrics": [
+      {
+        "model": "Our planner",
+        "activities": 11.5,
+        "match": 8.84,
+        "travel_minutes_per_activity": 23.9
+      },
+      {
+        "model": "Best match first",
+        "activities": 8.4,
+        "match": 6.75,
+        "travel_minutes_per_activity": 33.8
+      },
+      {
+        "model": "Nearest first",
+        "activities": 9.2,
+        "match": 7.0,
+        "travel_minutes_per_activity": 19.5
       }
     ]
   }

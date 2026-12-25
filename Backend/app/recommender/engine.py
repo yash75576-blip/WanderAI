@@ -49,6 +49,7 @@ class Profile:
             interests=interests,
             regions={region_key(r) for r in prefs.get("preferred_locations", [])},
             budget_max=Decimal(budget) if budget else None,
+            home_city=(prefs.get("metadata") or {}).get("home_city"),
             history=list(history),
         )
 
@@ -104,6 +105,7 @@ class Recommender:
                 dismissed.discard(item_id)
         recent = list(kept.values())[:-4:-1] if not intent.text else []
         personal = self._personal(pool, profile)
+        home = self.catalog.cities.get(profile.home_city)
 
         text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
         top_text = max(text.values(), default=0) or 1
@@ -163,6 +165,10 @@ class Recommender:
                     pass  # already explained by the like itself
                 elif not intent.city and item.city.id in cities:
                     because("personal", f"You have shown interest in {item.city.name}")
+                elif not intent.city and home and item.city.id == home.id:
+                    because("personal", f"In {home.name}, your home city")
+                elif not intent.city and home and item.city.region == home.region:
+                    because("personal", f"In {home.region}, close to home")
                 elif not intent.city and personal[item.id] >= 0.8:
                     because("personal", "Suggested by travel patterns similar to yours")
             if match := sorted(item.kinds & profile.interests):

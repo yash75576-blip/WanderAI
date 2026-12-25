@@ -62,6 +62,7 @@ class Space:
 
     def traveller(self, history, home_city=None, regions=(), interests=()) -> Traveller:
         """history holds (event, item id) pairs, oldest first."""
+        home_city = home_city if home_city in self.cities else None
         areas = {self.regions[region_key(r)] for r in regions if region_key(r) in self.regions}
         if home_city:
             areas.add(self.region_of_city[home_city])
@@ -107,6 +108,14 @@ class SuggestionModel:
     def scores(self, t: Traveller) -> np.ndarray:
         s = self.space
         return self.w["place"][s.tokens].sum(1) @ self._user(t) + s.matches(t) @ self.w["match"] + self.w["bias"][s.tokens].sum(1)
+
+    def likely_cities(self, t: Traveller) -> list[tuple[str, float]]:
+        """City ids with the model's probability that the next place is there, highest first."""
+        scores = self.scores(t)
+        p = np.exp(scores - scores.max())
+        by_city = np.bincount(self.space.city, p / p.sum(), minlength=len(self.space.cities))
+        ids = list(self.space.cities)
+        return [(ids[n], float(by_city[n])) for n in np.argsort(-by_city, kind="stable")]
 
     def _user(self, t: Traveller) -> np.ndarray:
         user = np.zeros(self.w["place"].shape[1])
