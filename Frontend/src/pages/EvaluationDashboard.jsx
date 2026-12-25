@@ -80,6 +80,20 @@ export default function EvaluationDashboard() {
         field="activities"
         max={15}
       />
+      <BarList
+        title="Hotel review model"
+        note={`How often praise scores above a complaint, where 50% is a coin toss. Ours learned from the ratings of ${data.reviews.english_reviews.toLocaleString('en-IN')} English reviews; the untrained one is the language model alone. These are small checks, because the reviews repeat few sentences: the ${data.reviews.other_language_sentences} sentences in ${data.reviews.other_languages} other languages were labelled by hand and also looked at while choosing the settings.`}
+        rows={[
+          { model: 'English remarks seen in training, ours', value: data.reviews.known_english_ordered },
+          { model: 'English remarks seen in training, untrained', value: data.reviews.untrained_known_english_ordered },
+          { model: 'Other languages, ours', value: data.reviews.other_languages_ordered },
+          { model: 'Other languages, untrained', value: data.reviews.untrained_other_languages_ordered },
+          { model: 'New kinds of English remark, ours', value: data.reviews.unseen_english_ordered },
+          { model: 'New kinds of English remark, untrained', value: data.reviews.untrained_unseen_english_ordered },
+        ]}
+        field="value"
+        percent
+      />
     </div>
   );
 }

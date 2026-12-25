@@ -1,6 +1,6 @@
 # WanderAI
 
-A travel recommender that ranks 1,260 hotels, activities and tour packages, understands requests in English, Hindi, Tamil and Malayalam, says why it suggested each one, and plans the trip day by day. Both of its models run inside the app, with no calls to outside AI services.
+A travel recommender that ranks 1,260 hotels, activities and tour packages, understands requests in English, Hindi, Tamil and Malayalam, says why it suggested each one, and plans the trip day by day. All of its models run inside the app, with no calls to outside AI services.
 
 ![Suggestions with a reason for each place](docs/suggestions.jpg)
 
@@ -11,6 +11,10 @@ A three-day plan, fitted around opening hours, closed days, travel, lunch and th
 A Tamil search for "I want to see elephants and tigers". None of these words are in the app's word list, so the language model finds the match (taken before the city photos were added):
 
 ![Tamil search returning elephant camps](docs/tamil-search.jpg)
+
+What guests like and complain about at each hotel, with their own words, in up to seven languages:
+
+![Review pros and cons for a hotel in Kochi](docs/hotel-reviews.jpg)
 
 The app's "How it works" page lets visitors question the trained model directly:
 
@@ -26,12 +30,14 @@ flowchart LR
     A --> S[Language model<br/>multilingual-e5-small]
     A --> M[Our suggestion model<br/>two-tower network]
     C[(APS-04 travel dataset)] --> Q & S & M
+    C --> V[Our review model] -->|pros and cons| U
     Q & S & M --> R[Ranker with reasons] --> U
     R --> P[Trip planner] --> U
 ```
 
 - **Suggestion model:** a two-tower network written and trained from scratch in NumPy on 12,339 traveller interactions. It learns which places suit a traveller from their home city and where they have been. The gradients are checked against finite differences in the tests.
 - **Language model:** the pretrained `multilingual-e5-small`, run on the CPU through ONNX. It matches requests to places by meaning.
+- **Review model:** learns from the ratings of 3,587 English hotel reviews. A review has one rating but several sentences, so its rating is modelled as the average score of its sentences (ridge regression on the language model's vectors). The same weights then score sentences in Hindi, Tamil, Malayalam, Bengali, Marathi and Telugu.
 - **Query reader:** picks out the city, price, star rating, duration and negations ("not crowded").
 - **Ranker:** combines these signals with keyword search. A search follows the request first, then personal taste. Likes, saves and skips change the next suggestions straight away.
 - **Trip planner:** dynamic programming over every group of a city's activities. For each day it finds the groups that can be finished in time, then joins the days without repeats and keeps the best total within the budget. The tests compare it with trying every order and every split on smaller cases.
@@ -71,12 +77,23 @@ The app asks new travellers for their home city because of this result.
 | Hybrid without the language model | 0.68 | 18% |
 | **Hybrid** | **0.66** | **84%** |
 
+**Hotel reviews.** How often a praising sentence scores above a complaining one. 50% is a coin toss. "Untrained" is the language model's own sense of good and bad, without learning from any rating.
+
+| Sentences | Our review model | Untrained |
+|---|---|---|
+| English remarks seen in training | 100% | 64% |
+| 28 hand-labelled sentences in six other languages | 100% | 96% |
+| Kinds of English remark it never met | 54% | 68% |
+
+It also names the right topic for 89% of the 28 sentences.
+
 What these numbers do not show:
 
 - The 120 queries' labels mostly reward being in the right city, so a plain city filter does as well as the full engine.
 - The 24 everyday requests were written for this project and also used to check ranking changes. Treat that column as a sanity check, not a benchmark.
 - If the home city is known, a simple rule does as well as the trained model. Within a home region the dataset spreads visits evenly between cities, so there is little left to learn. The limit above assumes exactly that spread.
 - Two further ideas did not help and were left out: training on shortened histories, and learning the search ranking from the labelled queries. On queries it had not seen, the learned ranking scored 0.65 against 0.66 for the current one.
+- The 7,500 reviews are built from only 82 different sentences, so a random split would test on sentences already seen. The review results are small checks for that reason, and the 28 sentences were also looked at while choosing settings. The model fits the remarks in this dataset. It would not judge new kinds of remark reliably.
 - The planner is optimal for its own rules. Its travel times are estimates from straight-line distance.
 - The dataset is synthetic. It has no photos, hotel amenities or exchange rates, so the app shows labelled photos of the real city instead of the made-up place, cannot filter by amenity, and applies rupee budgets only to rupee prices.
 

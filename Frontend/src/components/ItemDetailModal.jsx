@@ -1,6 +1,7 @@
 import { X, Sparkles, MapPin, Heart, Bookmark, ArrowRight } from 'lucide-react';
 import { formatPrice } from '../utils/price';
 import PlaceArt, { PhotoLabel } from './PlaceArt';
+import ReviewInsights from './ReviewInsights';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -115,6 +116,8 @@ export default function ItemDetailModal({ item, onClose }) {
                   ))}
                 </div>
               </div>
+
+              {item.type === 'hotel' && <div className="mb-8"><ReviewInsights hotelId={item.id} /></div>}
 
               <div className="mt-auto pt-6 border-t border-gray-100 flex items-center justify-between">
                 <div>

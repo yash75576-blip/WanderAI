@@ -203,5 +203,17 @@
         "travel_minutes_per_activity": 19.5
       }
     ]
+  },
+  "reviews": {
+    "english_reviews": 3587,
+    "other_language_sentences": 28,
+    "other_languages": 6,
+    "other_languages_ordered": 1.0,
+    "other_languages_topic": 0.893,
+    "known_english_ordered": 1.0,
+    "untrained_known_english_ordered": 0.637,
+    "unseen_english_ordered": 0.542,
+    "untrained_other_languages_ordered": 0.965,
+    "untrained_unseen_english_ordered": 0.681
   }
 }

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, evaluation, interactions, places, plans, preferences, recommendations, saved_places, users
+from app.api import auth, evaluation, hotels, interactions, places, plans, preferences, recommendations, saved_places, users
 from app.core.config import settings
 
 
@@ -30,6 +30,7 @@ app.include_router(interactions.router, prefix="/api/interactions", tags=["inter
 app.include_router(saved_places.router, prefix="/api/saved-places", tags=["saved places"])
 app.include_router(recommendations.router, prefix="/api/recommendations", tags=["recommendations"])
 app.include_router(places.router, prefix="/api/cities", tags=["cities"])
+app.include_router(hotels.router, prefix="/api/hotels", tags=["hotels"])
 app.include_router(plans.router, prefix="/api/plans", tags=["trip plans"])
 app.include_router(evaluation.router, prefix="/api/evaluation", tags=["evaluation"])
 

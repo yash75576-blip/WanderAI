@@ -15,11 +15,12 @@ Copy `.env.example` to `.env`. Every setting is optional in development. In any 
 | `semantic.py` | Runs the language model. Run it as a module to download the model and rebuild `data/embeddings.npz` |
 | `model.py` | Our suggestion model. Run it as a module to retrain and rebuild `data/suggestions.npz` |
 | `engine.py` | Combines everything into a ranking with reasons |
+| `reviews.py` | Trains the review model and finds each hotel's pros and cons. Run it as a module to rebuild `data/reviews.json`. It uses the hand-written `data/review_labels.json` |
 | `evaluate.py` | Measures it and writes `data/evaluation.json`, which the website shows |
 
 `app/planner.py` builds the day-by-day trips. Its module notes explain the algorithm.
 
-If the dataset changes, run `semantic`, `model` and `evaluate` again, in that order.
+If the dataset changes, run `semantic`, `model`, `reviews` and `evaluate` again, in that order.
 
 ## Tests
 

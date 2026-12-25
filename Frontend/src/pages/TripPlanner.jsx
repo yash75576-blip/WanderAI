@@ -3,6 +3,7 @@ import { Bed, Car, Loader2, UtensilsCrossed, X } from 'lucide-react';
 import { getCities, planTrip } from '../api/wanderai';
 import { useAppContext } from '../context/AppContext';
 import CitySelect from '../components/CitySelect';
+import ReviewInsights from '../components/ReviewInsights';
 import PlaceArt, { PhotoLabel } from '../components/PlaceArt';
 import { formatPrice } from '../utils/price';
 
@@ -151,12 +152,16 @@ export default function TripPlanner() {
           {plan.hotel && (
             <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm flex gap-4 items-start mb-8">
               <Bed className="text-[#E99665] shrink-0" />
-              <div>
+              <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900">{plan.hotel.name}</h3>
                 <p className="text-sm text-gray-500">
                   {plan.hotel.tags.join(' · ')} · {formatPrice(plan.hotel.cost, plan.currency)} a night × {plan.nights}{' '}
                   {plan.nights === 1 ? 'night' : 'nights'} × {plan.rooms} {plan.rooms === 1 ? 'room' : 'rooms'}
                 </p>
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#1E3B34]">What guests say</summary>
+                  <div className="mt-4"><ReviewInsights key={plan.hotel.id} hotelId={plan.hotel.id} /></div>
+                </details>
               </div>
             </div>
           )}

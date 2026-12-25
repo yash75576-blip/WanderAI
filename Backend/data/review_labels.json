@@ -1,0 +1,462 @@
+{
+ "english": {
+  "Breakfast is repetitive if you stay more than three nights.": {
+   "opinion": "complaint",
+   "topics": [
+    "Food"
+   ],
+   "kind": "Breakfast is rep"
+  },
+  "Breakfast was better than it needed to be.": {
+   "opinion": "praise",
+   "topics": [
+    "Food"
+   ],
+   "kind": "Breakfast was better"
+  },
+  "Checked in at 6am off a delayed train and they let us in early without fuss.": {
+   "opinion": "praise",
+   "topics": [
+    "Staff"
+   ],
+   "kind": "Checked in at 6am"
+  },
+  "Exactly what was advertised, no more and no less.": {
+   "opinion": "neutral",
+   "topics": [],
+   "kind": "Exactly what was advert"
+  },
+  "Fine for two nights, probably not for a week.": {
+   "opinion": "neutral",
+   "topics": [],
+   "kind": "Fine for two nights"
+  },
+  "Getting a cab from here in the evening took longer than it should.": {
+   "opinion": "complaint",
+   "topics": [
+    "Location"
+   ],
+   "kind": "Getting a cab"
+  },
+  "Good value for what you get.": {
+   "opinion": "praise",
+   "topics": [
+    "Value"
+   ],
+   "kind": "Good value"
+  },
+  "Hot water was inconsistent on the upper floor.": {
+   "opinion": "complaint",
+   "topics": [
+    "Hot water"
+   ],
+   "kind": "Hot water"
+  },
+  "Housekeeping was hit and miss — fine most days, skipped once.": {
+   "opinion": "complaint",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Housekeeping"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in April.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in December.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in January.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in June.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in March.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in May.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in October.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ],
+   "kind": "Room was spotless"
+  },
+  "Slightly overpriced in season, good value outside it.": {
+   "opinion": "neutral",
+   "topics": [],
+   "kind": "Slightly overpriced"
+  },
+  "Staff remembered our names by the second morning, which is rare anywhere.": {
+   "opinion": "praise",
+   "topics": [
+    "Staff"
+   ],
+   "kind": "Staff remembered"
+  },
+  "The banyan tree is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The colonnaded corridor is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The courtyard is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The internal atrium is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The kitchen garden is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The lift was out for our whole stay and we were on the fourth floor.": {
+   "opinion": "complaint",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "The lift"
+  },
+  "The location is the whole argument for this place — we walked to the beach road twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the fort gate twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the lake promenade twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the museum quarter twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the old bazaar twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the railway station twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the river ghats twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The location is the whole argument for this place — we walked to the temple complex twice a day.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "whole argument"
+  },
+  "The photographs make the room look larger than it is.": {
+   "opinion": "complaint",
+   "topics": [
+    "Room size"
+   ],
+   "kind": "The photographs"
+  },
+  "The rooftop terrace is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The shaded verandah is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The stepwell-style water feature is genuinely lovely in the evening.": {
+   "opinion": "praise",
+   "topics": [
+    "Facilities"
+   ],
+   "kind": "genuinely lovely"
+  },
+  "The street noise starts around six and there is no getting around it.": {
+   "opinion": "complaint",
+   "topics": [
+    "Noise"
+   ],
+   "kind": "street noise"
+  },
+  "We heard the family next door quite clearly.": {
+   "opinion": "complaint",
+   "topics": [
+    "Noise"
+   ],
+   "kind": "Thin walls"
+  },
+  "We paid less than the chain hotel two streets away.": {
+   "opinion": "praise",
+   "topics": [
+    "Value"
+   ],
+   "kind": "Good value"
+  },
+  "Wi-fi held up well enough for a two-hour video call, which I did not expect.": {
+   "opinion": "praise",
+   "topics": [
+    "Wi-Fi"
+   ],
+   "kind": "Wi-fi held"
+  },
+  "Worth it for the location alone.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ],
+   "kind": "Worth it for the loc"
+  },
+  "Would stay again, but I would ask for a room at the back.": {
+   "opinion": "neutral",
+   "topics": [],
+   "kind": "Would stay again"
+  }
+ },
+ "other_languages": {
+  "कमरा साफ़ था और स्टाफ़ मददगार था।": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness",
+    "Staff"
+   ]
+  },
+  "खोली स्वच्छ होती आणि कर्मचारी मदतशील होते.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness",
+    "Staff"
+   ]
+  },
+  "गरम पानी में थोड़ी दिक्कत रही।": {
+   "opinion": "complaint",
+   "topics": [
+    "Hot water"
+   ]
+  },
+  "जगह बहुत अच्छी है, मुख्य बाज़ार पैदल दूरी पर।": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  },
+  "ठिकाण उत्तम आहे, बाजार चालत जाण्याच्या अंतरावर.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  },
+  "दोबारा आऊँगा, पर पीछे वाला कमरा लूँगा।": {
+   "opinion": "neutral",
+   "topics": []
+  },
+  "नाश्ता ठीक-ठाक था, लेकिन सड़क का शोर सुबह जल्दी शुरू हो जाता है।": {
+   "opinion": "complaint",
+   "topics": [
+    "Food",
+    "Noise"
+   ]
+  },
+  "नाश्ता बरा होता.": {
+   "opinion": "neutral",
+   "topics": [
+    "Food"
+   ]
+  },
+  "पैसे के हिसाब से बढ़िया।": {
+   "opinion": "praise",
+   "topics": [
+    "Value"
+   ]
+  },
+  "গরম জলের সমস্যা ছিল দু'দিন।": {
+   "opinion": "complaint",
+   "topics": [
+    "Hot water"
+   ]
+  },
+  "ঘর পরিষ্কার ছিল এবং কর্মীরা সাহায্য করেছেন।": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness",
+    "Staff"
+   ]
+  },
+  "জায়গাটা দারুণ, বাজার হাঁটা পথে।": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  },
+  "সকালের খাবার মোটামুটি।": {
+   "opinion": "neutral",
+   "topics": [
+    "Food"
+   ]
+  },
+  "அறை சுத்தமாக இருந்தது, ஊழியர்கள் உதவிகரமாக இருந்தனர்.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness",
+    "Staff"
+   ]
+  },
+  "இடம் மிகவும் வசதியானது — கோயிலுக்கு நடந்தே செல்லலாம்.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  },
+  "காலை உணவு சராசரி.": {
+   "opinion": "neutral",
+   "topics": [
+    "Food"
+   ]
+  },
+  "சூடான நீர் சில நாட்கள் வரவில்லை.": {
+   "opinion": "complaint",
+   "topics": [
+    "Hot water"
+   ]
+  },
+  "மீண்டும் வருவேன்.": {
+   "opinion": "praise",
+   "topics": []
+  },
+  "விலைக்கு ஏற்ற தங்குமிடம்.": {
+   "opinion": "praise",
+   "topics": [
+    "Value"
+   ]
+  },
+  "అల్పాహారం సాధారణం.": {
+   "opinion": "neutral",
+   "topics": [
+    "Food"
+   ]
+  },
+  "గది శుభ్రంగా ఉంది, సిబ్బంది సహాయకరంగా ఉన్నారు.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness",
+    "Staff"
+   ]
+  },
+  "ధరకు తగిన విలువ.": {
+   "opinion": "praise",
+   "topics": [
+    "Value"
+   ]
+  },
+  "ప్రదేశం చాలా బాగుంది.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  },
+  "ജീവനക്കാർ സഹായകരമായിരുന്നു.": {
+   "opinion": "praise",
+   "topics": [
+    "Staff"
+   ]
+  },
+  "പ്രഭാതഭക്ഷണം ശരാശരി.": {
+   "opinion": "neutral",
+   "topics": [
+    "Food"
+   ]
+  },
+  "മുറി വൃത്തിയായിരുന്നു.": {
+   "opinion": "praise",
+   "topics": [
+    "Cleanliness"
+   ]
+  },
+  "വൈഫൈ ദുർബലമായിരുന്നു.": {
+   "opinion": "complaint",
+   "topics": [
+    "Wi-Fi"
+   ]
+  },
+  "സ്ഥലം മികച്ചതാണ്, ബീച്ചിലേക്ക് നടക്കാവുന്ന ദൂരം.": {
+   "opinion": "praise",
+   "topics": [
+    "Location"
+   ]
+  }
+ }
+}

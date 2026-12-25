@@ -52,6 +52,10 @@ export const getRecommendations = (query = null, filters = {}, context = {}) =>
 export const getCities = () =>
   client.get('/cities').then((r) => r.data);
 
+/** What guests of one hotel praise and complain about, with their own words. */
+export const getHotelReviews = (hotelId) =>
+  client.get(`/hotels/${hotelId}/reviews`).then((r) => r.data);
+
 /** The trained model's most likely destinations for a home city and visited city ids. */
 export const getLikelyCities = (home, visited = []) => {
   const params = new URLSearchParams(visited.map((id) => ['visited', id]));

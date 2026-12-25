@@ -15,6 +15,7 @@ function normalizePlaceItem(raw) {
     id: raw.id,
     title: raw.title ?? raw.name ?? 'Unknown Place',
     city: raw.city,
+    type: raw.entity_type,
     location: raw.location ?? (raw.city ? `${raw.city}${raw.region ? ', ' + raw.region : ''}` : ''),
     category: raw.category ?? 'General',
     rating: raw.rating ?? null,

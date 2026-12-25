@@ -1,0 +1,344 @@
+{
+ "measured": {
+  "english_reviews": 3587,
+  "other_language_sentences": 28,
+  "other_languages": 6,
+  "other_languages_ordered": 1.0,
+  "other_languages_topic": 0.893,
+  "known_english_ordered": 1.0,
+  "untrained_known_english_ordered": 0.637,
+  "unseen_english_ordered": 0.542,
+  "untrained_other_languages_ordered": 0.965,
+  "untrained_unseen_english_ordered": 0.681
+ },
+ "sentences": {
+  "Breakfast is repetitive if you stay more than three nights.": {
+   "score": -6.5,
+   "topic": "Food"
+  },
+  "Breakfast was better than it needed to be.": {
+   "score": 0.33,
+   "topic": "Food"
+  },
+  "Checked in at 6am off a delayed train and they let us in early without fuss.": {
+   "score": 1.13,
+   "topic": "Staff"
+  },
+  "Exactly what was advertised, no more and no less.": {
+   "score": 1.56,
+   "topic": null
+  },
+  "Fine for two nights, probably not for a week.": {
+   "score": 1.53,
+   "topic": null
+  },
+  "Getting a cab from here in the evening took longer than it should.": {
+   "score": -6.37,
+   "topic": "Location"
+  },
+  "Good value for what you get.": {
+   "score": 0.99,
+   "topic": "Value"
+  },
+  "Hot water was inconsistent on the upper floor.": {
+   "score": -6.65,
+   "topic": "Hot water"
+  },
+  "Housekeeping was hit and miss — fine most days, skipped once.": {
+   "score": -6.44,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in April.": {
+   "score": 1.64,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in December.": {
+   "score": 1.13,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in January.": {
+   "score": 1.1,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in June.": {
+   "score": 1.09,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in March.": {
+   "score": 1.01,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in May.": {
+   "score": 1.35,
+   "topic": "Cleanliness"
+  },
+  "Room was spotless and the air conditioning was silent, which mattered in October.": {
+   "score": 1.13,
+   "topic": "Cleanliness"
+  },
+  "Slightly overpriced in season, good value outside it.": {
+   "score": 1.5,
+   "topic": null
+  },
+  "Staff remembered our names by the second morning, which is rare anywhere.": {
+   "score": 1.2,
+   "topic": "Staff"
+  },
+  "The aloo paratha in particular.": {
+   "score": 1.89,
+   "topic": "Value"
+  },
+  "The appam in particular.": {
+   "score": 1.54,
+   "topic": "Value"
+  },
+  "The banyan tree is genuinely lovely in the evening.": {
+   "score": 1.64,
+   "topic": "Facilities"
+  },
+  "The chai in particular.": {
+   "score": 1.6,
+   "topic": "Value"
+  },
+  "The colonnaded corridor is genuinely lovely in the evening.": {
+   "score": 1.42,
+   "topic": "Facilities"
+  },
+  "The courtyard is genuinely lovely in the evening.": {
+   "score": 1.22,
+   "topic": "Facilities"
+  },
+  "The dhokla in particular.": {
+   "score": 1.24,
+   "topic": "Value"
+  },
+  "The filter coffee in particular.": {
+   "score": 0.74,
+   "topic": "Value"
+  },
+  "The idli in particular.": {
+   "score": 1.96,
+   "topic": "Value"
+  },
+  "The internal atrium is genuinely lovely in the evening.": {
+   "score": 1.14,
+   "topic": "Facilities"
+  },
+  "The kitchen garden is genuinely lovely in the evening.": {
+   "score": 1.29,
+   "topic": "Facilities"
+  },
+  "The lift was out for our whole stay and we were on the fourth floor.": {
+   "score": -6.37,
+   "topic": "Facilities"
+  },
+  "The location is the whole argument for this place — we walked to the beach road twice a day.": {
+   "score": 1.0,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the fort gate twice a day.": {
+   "score": 0.73,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the lake promenade twice a day.": {
+   "score": 1.48,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the museum quarter twice a day.": {
+   "score": 1.14,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the old bazaar twice a day.": {
+   "score": 1.61,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the railway station twice a day.": {
+   "score": 1.53,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the river ghats twice a day.": {
+   "score": 1.27,
+   "topic": "Location"
+  },
+  "The location is the whole argument for this place — we walked to the temple complex twice a day.": {
+   "score": 1.37,
+   "topic": "Location"
+  },
+  "The misal in particular.": {
+   "score": 1.21,
+   "topic": "Value"
+  },
+  "The photographs make the room look larger than it is.": {
+   "score": -6.52,
+   "topic": "Room size"
+  },
+  "The poha in particular.": {
+   "score": 1.89,
+   "topic": "Value"
+  },
+  "The puttu in particular.": {
+   "score": 1.63,
+   "topic": "Value"
+  },
+  "The rooftop terrace is genuinely lovely in the evening.": {
+   "score": 0.58,
+   "topic": "Facilities"
+  },
+  "The shaded verandah is genuinely lovely in the evening.": {
+   "score": 1.69,
+   "topic": "Facilities"
+  },
+  "The sheermal in particular.": {
+   "score": 0.81,
+   "topic": "Value"
+  },
+  "The stepwell-style water feature is genuinely lovely in the evening.": {
+   "score": 0.76,
+   "topic": "Facilities"
+  },
+  "The street noise starts around six and there is no getting around it.": {
+   "score": -6.59,
+   "topic": "Noise"
+  },
+  "The upma in particular.": {
+   "score": 1.39,
+   "topic": "Value"
+  },
+  "Thin walls.": {
+   "score": -4.26,
+   "topic": "Noise"
+  },
+  "We heard the family next door quite clearly.": {
+   "score": -4.26,
+   "topic": "Noise"
+  },
+  "We paid less than the chain hotel two streets away.": {
+   "score": 0.99,
+   "topic": "Value"
+  },
+  "Wi-fi held up well enough for a two-hour video call, which I did not expect.": {
+   "score": 1.37,
+   "topic": "Wi-Fi"
+  },
+  "Worth it for the location alone.": {
+   "score": 1.48,
+   "topic": "Location"
+  },
+  "Would stay again, but I would ask for a room at the back.": {
+   "score": 1.54,
+   "topic": null
+  },
+  "कमरा साफ़ था और स्टाफ़ मददगार था।": {
+   "score": 0.52,
+   "topic": "Staff"
+  },
+  "खोली स्वच्छ होती आणि कर्मचारी मदतशील होते.": {
+   "score": 1.49,
+   "topic": "Staff"
+  },
+  "गरम पानी में थोड़ी दिक्कत रही।": {
+   "score": -3.28,
+   "topic": "Hot water"
+  },
+  "जगह बहुत अच्छी है, मुख्य बाज़ार पैदल दूरी पर।": {
+   "score": 0.09,
+   "topic": "Location"
+  },
+  "ठिकाण उत्तम आहे, बाजार चालत जाण्याच्या अंतरावर.": {
+   "score": 1.14,
+   "topic": "Location"
+  },
+  "दोबारा आऊँगा, पर पीछे वाला कमरा लूँगा।": {
+   "score": 0.43,
+   "topic": null
+  },
+  "नाश्ता ठीक-ठाक था, लेकिन सड़क का शोर सुबह जल्दी शुरू हो जाता है।": {
+   "score": -0.21,
+   "topic": "Food"
+  },
+  "नाश्ता बरा होता.": {
+   "score": 0.07,
+   "topic": "Food"
+  },
+  "पैसे के हिसाब से बढ़िया।": {
+   "score": 2.44,
+   "topic": "Value"
+  },
+  "গরম জলের সমস্যা ছিল দু'দিন।": {
+   "score": -0.29,
+   "topic": "Location"
+  },
+  "ঘর পরিষ্কার ছিল এবং কর্মীরা সাহায্য করেছেন।": {
+   "score": -0.09,
+   "topic": "Noise"
+  },
+  "জায়গাটা দারুণ, বাজার হাঁটা পথে।": {
+   "score": 0.86,
+   "topic": "Location"
+  },
+  "সকালের খাবার মোটামুটি।": {
+   "score": 0.01,
+   "topic": "Food"
+  },
+  "அறை சுத்தமாக இருந்தது, ஊழியர்கள் உதவிகரமாக இருந்தனர்.": {
+   "score": 1.62,
+   "topic": "Staff"
+  },
+  "இடம் மிகவும் வசதியானது — கோயிலுக்கு நடந்தே செல்லலாம்.": {
+   "score": 0.85,
+   "topic": "Location"
+  },
+  "காலை உணவு சராசரி.": {
+   "score": 1.06,
+   "topic": "Food"
+  },
+  "சூடான நீர் சில நாட்கள் வரவில்லை.": {
+   "score": -0.61,
+   "topic": "Facilities"
+  },
+  "மீண்டும் வருவேன்.": {
+   "score": -0.05,
+   "topic": null
+  },
+  "விலைக்கு ஏற்ற தங்குமிடம்.": {
+   "score": 1.77,
+   "topic": "Value"
+  },
+  "అల్పాహారం సాధారణం.": {
+   "score": 0.4,
+   "topic": "Food"
+  },
+  "గది శుభ్రంగా ఉంది, సిబ్బంది సహాయకరంగా ఉన్నారు.": {
+   "score": 1.57,
+   "topic": "Staff"
+  },
+  "ధరకు తగిన విలువ.": {
+   "score": 1.99,
+   "topic": "Value"
+  },
+  "ప్రదేశం చాలా బాగుంది.": {
+   "score": 2.05,
+   "topic": "Location"
+  },
+  "ജീവനക്കാർ സഹായകരമായിരുന്നു.": {
+   "score": 1.64,
+   "topic": "Staff"
+  },
+  "പ്രഭാതഭക്ഷണം ശരാശരി.": {
+   "score": 0.19,
+   "topic": "Food"
+  },
+  "മുറി വൃത്തിയായിരുന്നു.": {
+   "score": 1.04,
+   "topic": "Cleanliness"
+  },
+  "വൈഫൈ ദുർബലമായിരുന്നു.": {
+   "score": -2.19,
+   "topic": "Wi-Fi"
+  },
+  "സ്ഥലം മികച്ചതാണ്, ബീച്ചിലേക്ക് നടക്കാവുന്ന ദൂരം.": {
+   "score": 0.73,
+   "topic": "Location"
+  }
+ }
+}

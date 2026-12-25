@@ -21,6 +21,7 @@ from app.recommender.catalog import Catalog, get_catalog
 from app.recommender.engine import Profile, Recommender
 from app.recommender.model import SETTINGS, Space, Traveller, fit, measure, pairs, split
 from app.recommender.query import Intent, parse
+from app.recommender.reviews import PATH as REVIEWS
 
 REPORT = Path(__file__).resolve().parents[2] / "data" / "evaluation.json"
 SEEDS = 20
@@ -253,6 +254,7 @@ def main() -> None:
     report = {"search": evaluate_queries(catalog, profiles), "next_place": evaluate_next_place(catalog, profiles)}
     report["wording"] = evaluate_wording(catalog)
     report["planner"] = evaluate_planner(catalog)
+    report["reviews"] = json.loads(REVIEWS.read_text(encoding="utf-8"))["measured"]  # measured when it was trained
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
