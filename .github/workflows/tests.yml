@@ -27,7 +27,7 @@ jobs:
           key: search-model-${{ hashFiles('Backend/app/recommender/semantic.py') }}
       - run: python -c "from app.recommender.semantic import download_model; download_model()"
       - run: alembic upgrade head
-      - run: pytest
+      - run: python -m pytest
 
   frontend:
     runs-on: ubuntu-latest
