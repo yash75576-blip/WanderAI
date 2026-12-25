@@ -1,0 +1,15 @@
+# Render Blueprint: one free container for the website and the API.
+services:
+  - type: web
+    name: wanderai
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: recommendation-engine
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL # asked for once, when the service is created
+        sync: false

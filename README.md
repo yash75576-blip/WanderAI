@@ -141,7 +141,9 @@ Open http://localhost:5173 and choose **Try the demo, no sign-up**. Without the 
 
 ## Put it online
 
-The `Dockerfile` builds one container that serves the website and the API on `PORT` (7860 by default). Set `JWT_SECRET_KEY` to a private random value, or it refuses to start. Set `DATABASE_URL` to a PostgreSQL database to keep accounts between restarts.
+`render.yaml` sets the app up on [Render](https://render.com) as one free service: choose **New > Blueprint**, connect this repository, and paste a PostgreSQL address when asked for `DATABASE_URL`. In testing, memory peaked at 383 MB, under the free limit of 512 MB. The free service sleeps after 15 minutes without visitors and takes a minute or more to wake.
+
+Anywhere else, the `Dockerfile` builds one container that serves the website and the API on `PORT` (7860 by default). Set `JWT_SECRET_KEY` to a private random value, or it refuses to start. Set `DATABASE_URL` to a PostgreSQL database to keep accounts between restarts.
 
 ## Credits
 

@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from threading import Lock
 from typing import Annotated, Any, Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -18,6 +19,7 @@ from app.recommender.query import WORDS
 from app.trip_text import read_trip
 
 router = APIRouter()
+planning = Lock()  # a plan briefly needs up to about 45 MB, so several at once could fill a small server
 
 
 def known_theme(value: str) -> str:
@@ -93,12 +95,13 @@ def plan_trip(
 ) -> dict[str, Any]:
     profile = load_profile(db, current_user)
     try:
-        plan = make_plan(
-            Recommender(get_catalog(settings.catalog_db_path)), profile, payload.city_id,
-            payload.start_date, payload.days, payload.pace, payload.travellers, payload.budget, frozenset(payload.exclude),
-            frozenset(payload.themes), frozenset(payload.avoid),
-            [frozenset(c.interests) for c in payload.companions],
-        )
+        with planning:
+            plan = make_plan(
+                Recommender(get_catalog(settings.catalog_db_path)), profile, payload.city_id,
+                payload.start_date, payload.days, payload.pace, payload.travellers, payload.budget, frozenset(payload.exclude),
+                frozenset(payload.themes), frozenset(payload.avoid),
+                [frozenset(c.interests) for c in payload.companions],
+            )
     except PlanError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     hotel, reasons = plan["hotel"], plan["reasons"]

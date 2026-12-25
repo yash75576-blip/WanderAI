@@ -44,3 +44,27 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t wanderai .
+      - name: Run it with the memory and processor of a small free server
+        run: |
+          docker run -d --name app --memory 512m --memory-swap 512m --cpus 0.1 -p 7860:7860 \
+            -e JWT_SECRET_KEY="$(openssl rand -hex 32)" wanderai
+          curl --retry 60 --retry-delay 5 --retry-all-errors -sf http://localhost:7860/health
+          curl -sf http://localhost:7860/explore | grep -q '<div id="root">'
+          token=$(curl -sf -X POST http://localhost:7860/api/auth/demo | jq -r .access_token)
+          ask() { curl -sf -w '\n%{time_total} s\n' -H "Authorization: Bearer $token" -H 'Content-Type: application/json' "$@"; }
+          ask -d '{"query": "quiet beach", "filters": {}, "context": {}}' http://localhost:7860/api/recommendations | tail -1
+          city=$(ask http://localhost:7860/api/cities | head -1 | jq -r '.[] | select(.name == "Jaipur").id')
+          for _ in 1 2 3; do
+            ask -d "{\"city_id\": \"$city\", \"start_date\": \"2027-01-01\", \"days\": 5, \"pace\": \"packed\", \"travellers\": 4}" \
+              http://localhost:7860/api/plans | tail -1
+          done
+          docker stats --no-stream app
+          test "$(docker inspect -f '{{.State.OOMKilled}}' app)" = false
+      - if: failure()
+        run: docker logs app

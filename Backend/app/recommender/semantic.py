@@ -50,6 +50,8 @@ class Encoder:
         self.pieces = sentencepiece.SentencePieceProcessor(model_file=str(MODEL_DIR / "sentencepiece.bpe.model"))
         options = onnxruntime.SessionOptions()
         options.enable_cpu_mem_arena = False
+        # Extra threads keep spinning after a search and use up a small server's processor time.
+        options.intra_op_num_threads = 1
         self.session = onnxruntime.InferenceSession(
             str(MODEL_DIR / "model_qint8_avx512_vnni.onnx"), options, providers=["CPUExecutionProvider"]
         )

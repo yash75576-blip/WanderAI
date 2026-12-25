@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -7,9 +8,20 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import auth, evaluation, hotels, interactions, places, plans, preferences, recommendations, saved_places, users
 from app.core.config import settings
+from app.recommender.catalog import get_catalog
+from app.recommender.engine import Recommender
+
+
+@asynccontextmanager
+async def load_models(_app: FastAPI):
+    """Online, load the models before taking visitors, so the first one does not wait and nothing loads twice."""
+    if settings.app_env != "development":
+        Recommender(get_catalog(settings.catalog_db_path)).recommend("warm up")
+    yield
 
 
 app = FastAPI(
+    lifespan=load_models,
     title="WanderAI Backend",
     description="Application backend for auth, preferences, interactions, saved places, and travel recommendations.",
     version="0.1.0",

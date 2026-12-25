@@ -1,6 +1,7 @@
+import re
 import secrets
 
-from pydantic import Field, computed_field, model_validator
+from pydantic import Field, computed_field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Values that were once published in this repository, so they protect nothing.
@@ -19,6 +20,12 @@ class Settings(BaseSettings):
     catalog_db_path: str | None = None
     # Folder with the built frontend. When it exists, the API serves the website too.
     frontend_dir: str = "../Frontend/dist"
+
+    @field_validator("database_url")
+    @classmethod
+    def use_installed_driver(cls, value: str) -> str:
+        """Hosts hand out postgres:// or postgresql:// addresses. This app uses the psycopg 3 driver."""
+        return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", value.strip())
 
     @model_validator(mode="after")
     def check_signing_key(self) -> "Settings":
