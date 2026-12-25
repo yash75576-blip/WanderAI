@@ -1,8 +1,10 @@
 """Measures the engine on the APS-04 dataset. Run from Backend/:  python -m app.recommender.evaluate
 
-Two tests, because they answer different questions:
+Three tests, because they answer different questions:
 1. The 120 shared queries with graded labels: does search return relevant items?
-2. Next-place prediction on real user histories: does personalisation help?
+2. Next-place prediction on user histories: does personalisation help?
+3. Everyday wording in four languages, written for this project: does the AI model understand requests
+   that the word list does not cover? It is small and self-written, so treat it as a sanity check.
 """
 import json
 import math
@@ -45,6 +47,9 @@ def load_profiles(catalog: Catalog) -> dict[str, Profile]:
 
 def evaluate_queries(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
     engine, items = Recommender(catalog), catalog.items
+    without_model = Recommender(catalog, use_model=False)
+    if engine.index is None:
+        raise SystemExit("Download the model first: python -m app.recommender.semantic")
     db = catalog.connect()
     labels: dict[str, dict[str, int]] = defaultdict(dict)
     for r in db.execute("SELECT query_id, entity_id, grade FROM eval_relevance_labels"):
@@ -75,6 +80,9 @@ def evaluate_queries(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
             record("City filter only", sorted(shuffled, key=lambda i: items[i].city.id != q["city_id"]))
         text_only = Intent(terms=intent.terms)
         record("Keyword search", sorted(judged, key=lambda i: (-catalog.bm25(text_only.terms, items[i]), i)))
+        meaning = engine.index.similarity(q["query_text"])
+        record("AI model only", sorted(judged, key=lambda i: (-meaning[i], i)))
+        record("Hybrid without AI model", [s.item.id for s in without_model.rank(pool, intent)])
         record("Hybrid", [s.item.id for s in engine.rank(pool, intent)])
         record("Hybrid + personal", [s.item.id for s in engine.rank(pool, intent, profile)])
 
@@ -130,10 +138,46 @@ def evaluate_next_place(catalog: Catalog, profiles: dict[str, Profile], k: int =
     return {"users": len(cases), "metrics": results}
 
 
+# (expected category, the same request in English, Hindi, Tamil and Malayalam)
+WORDING = [
+    ("wildlife", "watch elephants and tigers", "हाथी और बाघ देखना है", "யானைகளையும் புலிகளையும் பார்க்க வேண்டும்", "ആനകളെയും കടുവകളെയും കാണണം"),
+    ("nightlife", "live music and cocktails", "लाइव संगीत और कॉकटेल", "நேரடி இசை மற்றும் காக்டெய்ல்", "തത്സമയ സംഗീതവും കോക്ടെയിലും"),
+    ("shopping", "buy local handicrafts", "स्थानीय हस्तशिल्प खरीदना है", "உள்ளூர் கைவினைப் பொருட்கள் வாங்க", "നാടൻ കരകൗശല വസ്തുക്കൾ വാങ്ങണം"),
+    ("wellness", "massage and meditation to relax", "आराम के लिए मालिश और ध्यान", "ஓய்வெடுக்க மசாஜ் மற்றும் தியானம்", "വിശ്രമിക്കാൻ മസാജും ധ്യാനവും"),
+    ("food", "taste local dishes and snacks", "स्थानीय व्यंजन और नाश्ता चखना है", "உள்ளூர் உணவு வகைகளை சுவைக்க", "നാടൻ വിഭവങ്ങൾ രുചിക്കണം"),
+    ("beach", "swim in the sea and lie on the sand", "समंदर में तैरना और रेत पर लेटना", "கடலில் நீந்தி மணலில் படுக்க", "കടലിൽ നീന്തി മണലിൽ കിടക്കണം"),
+]
+
+
+def evaluate_wording(catalog: Catalog, k: int = 10) -> dict:
+    """Share of the top 10 activities that belong to the category the request describes."""
+    engines = {
+        "Hybrid without AI model": Recommender(catalog, use_model=False),
+        "Hybrid": Recommender(catalog),
+    }
+    pool = [i for i in catalog.items.values() if i.type == "poi"]
+    metrics = []
+    for name, engine in engines.items():
+        by_language = defaultdict(list)
+        for category, *texts in WORDING:
+            for language, text in zip(("en", "hi", "ta", "ml"), texts):
+                top = engine.rank(pool, parse(catalog, text))[:k]
+                by_language[language].append(sum(category in s.item.kinds for s in top) / k)
+        metrics.append(
+            {
+                "model": name,
+                "precision": round(mean(p for rows in by_language.values() for p in rows), 3),
+                "by_language": {code: round(mean(rows), 3) for code, rows in by_language.items()},
+            }
+        )
+    return {"requests": len(WORDING) * 4, "metrics": metrics}
+
+
 def main() -> None:
     catalog = get_catalog()
     profiles = load_profiles(catalog)
     report = {"search": evaluate_queries(catalog, profiles), "next_place": evaluate_next_place(catalog, profiles)}
+    report["wording"] = evaluate_wording(catalog)
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

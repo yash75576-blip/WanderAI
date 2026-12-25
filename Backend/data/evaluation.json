@@ -45,7 +45,21 @@
         }
       },
       {
-        "model": "Hybrid",
+        "model": "AI model only",
+        "ndcg": 0.5,
+        "precision": 0.393,
+        "ndcg_by_group": {
+          "poi": 0.438,
+          "en-IN": 0.621,
+          "hotel": 0.546,
+          "ta": 0.283,
+          "hi": 0.209,
+          "package": 0.419,
+          "ml": 0.311
+        }
+      },
+      {
+        "model": "Hybrid without AI model",
         "ndcg": 0.675,
         "precision": 0.523,
         "ndcg_by_group": {
@@ -59,17 +73,31 @@
         }
       },
       {
-        "model": "Hybrid + personal",
-        "ndcg": 0.662,
-        "precision": 0.507,
+        "model": "Hybrid",
+        "ndcg": 0.658,
+        "precision": 0.509,
         "ndcg_by_group": {
-          "poi": 0.532,
-          "en-IN": 0.62,
-          "hotel": 0.803,
-          "ta": 0.775,
-          "hi": 0.801,
-          "package": 0.283,
-          "ml": 0.571
+          "poi": 0.525,
+          "en-IN": 0.617,
+          "hotel": 0.8,
+          "ta": 0.782,
+          "hi": 0.779,
+          "package": 0.282,
+          "ml": 0.574
+        }
+      },
+      {
+        "model": "Hybrid + personal",
+        "ndcg": 0.65,
+        "precision": 0.494,
+        "ndcg_by_group": {
+          "poi": 0.512,
+          "en-IN": 0.608,
+          "hotel": 0.798,
+          "ta": 0.776,
+          "hi": 0.771,
+          "package": 0.258,
+          "ml": 0.575
         }
       }
     ]
@@ -101,6 +129,31 @@
         "model": "Personalised",
         "hit_rate_at_10": 0.051,
         "mrr": 0.025
+      }
+    ]
+  },
+  "wording": {
+    "requests": 24,
+    "metrics": [
+      {
+        "model": "Hybrid without AI model",
+        "precision": 0.183,
+        "by_language": {
+          "en": 0.233,
+          "hi": 0.117,
+          "ta": 0.267,
+          "ml": 0.117
+        }
+      },
+      {
+        "model": "Hybrid",
+        "precision": 0.817,
+        "by_language": {
+          "en": 0.967,
+          "hi": 0.8,
+          "ta": 0.733,
+          "ml": 0.767
+        }
       }
     ]
   }

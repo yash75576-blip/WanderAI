@@ -6,12 +6,14 @@ from typing import Any
 
 from app.recommender.catalog import Catalog, Item, distance_km
 from app.recommender.query import APP_CATEGORIES, Intent, kinds_for, parse, region_key
+from app.recommender.semantic import get_index
 
 NEARBY_KM = 300
 WEIGHTS = {
     "city": 6.0,  # the place asked for
     "concept": 2.0,  # beach, heritage, family...
     "text": 1.0,  # BM25 over names and descriptions
+    "meaning": 2.0,  # multilingual embedding similarity
     "limits": 2.0,  # price, stars, duration
     "quality": 0.5,
     "history_city": 2.0,
@@ -60,8 +62,9 @@ class Scored:
 
 
 class Recommender:
-    def __init__(self, catalog: Catalog):
+    def __init__(self, catalog: Catalog, use_model: bool = True):
         self.catalog = catalog
+        self.index = get_index(catalog) if use_model else None
 
     def recommend(
         self, query: str | None = None, filters: dict[str, Any] | None = None,
@@ -103,6 +106,10 @@ class Recommender:
 
         text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
         top_text = max(text.values(), default=0) or 1
+        # E5 similarities sit in a narrow band, so they are stretched to 0..1 across the candidates.
+        meaning = self.index.similarity(intent.text) if self.index and intent.text else {}
+        low = min((meaning[i.id] for i in pool), default=0) if meaning else 0
+        high = max((meaning[i.id] for i in pool), default=0) if meaning else 0
 
         scored = []
         for item in pool:
@@ -130,6 +137,10 @@ class Recommender:
                 parts["concept"] = parts.get("concept", 0) - 1
             if text:
                 parts["text"] = text[item.id] / top_text
+            if high > low:
+                parts["meaning"] = (meaning[item.id] - low) / (high - low)
+                if parts["meaning"] >= 0.8 and not parts.get("concept"):
+                    because("semantic", "Close in meaning to your request")
 
             limits = self._limits(item, intent, profile, because)
             if limits:

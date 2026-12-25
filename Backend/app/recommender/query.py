@@ -83,6 +83,7 @@ def region_key(value: str) -> str:
 
 @dataclass
 class Intent:
+    text: str = ""
     terms: list[str] = field(default_factory=list)
     concepts: set[str] = field(default_factory=set)
     excluded: set[str] = field(default_factory=set)
@@ -107,7 +108,7 @@ def _number(value: Any) -> Decimal | None:
 def parse(catalog: Catalog, text: str | None, filters: dict[str, Any] | None = None) -> Intent:
     text, filters = text or "", filters or {}
     lowered = text.lower()
-    intent = Intent()
+    intent = Intent(text=text.strip())
 
     found = [c for c in catalog.cities.values() if re.search(rf"\b{re.escape(c.name.lower())}\b", lowered)]
     if found:
