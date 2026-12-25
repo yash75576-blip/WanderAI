@@ -26,7 +26,7 @@ If the dataset changes, run `semantic`, `model`, `reviews` and `evaluate` again,
 ## Tests
 
 ```bash
-pytest
+python -m pytest
 ```
 
 They use an in-memory database and the real dataset. API documentation is at `/docs` while the server runs.
