@@ -1,0 +1,107 @@
+{
+  "search": {
+    "queries": 120,
+    "metrics": [
+      {
+        "model": "Random order",
+        "ndcg": 0.276,
+        "precision": 0.209,
+        "ndcg_by_group": {
+          "poi": 0.29,
+          "en-IN": 0.278,
+          "hotel": 0.27,
+          "ta": 0.275,
+          "hi": 0.264,
+          "package": 0.276,
+          "ml": 0.284
+        }
+      },
+      {
+        "model": "City filter only",
+        "ndcg": 0.664,
+        "precision": 0.507,
+        "ndcg_by_group": {
+          "poi": 0.549,
+          "en-IN": 0.62,
+          "hotel": 0.805,
+          "ta": 0.79,
+          "hi": 0.811,
+          "package": 0.258,
+          "ml": 0.554
+        }
+      },
+      {
+        "model": "Keyword search",
+        "ndcg": 0.51,
+        "precision": 0.398,
+        "ndcg_by_group": {
+          "poi": 0.436,
+          "en-IN": 0.612,
+          "hotel": 0.562,
+          "ta": 0.351,
+          "hi": 0.252,
+          "package": 0.423,
+          "ml": 0.32
+        }
+      },
+      {
+        "model": "Hybrid",
+        "ndcg": 0.675,
+        "precision": 0.523,
+        "ndcg_by_group": {
+          "poi": 0.536,
+          "en-IN": 0.637,
+          "hotel": 0.805,
+          "ta": 0.782,
+          "hi": 0.804,
+          "package": 0.366,
+          "ml": 0.577
+        }
+      },
+      {
+        "model": "Hybrid + personal",
+        "ndcg": 0.662,
+        "precision": 0.507,
+        "ndcg_by_group": {
+          "poi": 0.532,
+          "en-IN": 0.62,
+          "hotel": 0.803,
+          "ta": 0.775,
+          "hi": 0.801,
+          "package": 0.283,
+          "ml": 0.571
+        }
+      }
+    ]
+  },
+  "next_place": {
+    "users": 592,
+    "metrics": [
+      {
+        "model": "Popularity",
+        "hit_rate_at_10": 0.008,
+        "mrr": 0.008
+      },
+      {
+        "model": "Home city only",
+        "hit_rate_at_10": 0.061,
+        "mrr": 0.027
+      },
+      {
+        "model": "Interests only",
+        "hit_rate_at_10": 0.005,
+        "mrr": 0.005
+      },
+      {
+        "model": "History only (what the app has)",
+        "hit_rate_at_10": 0.061,
+        "mrr": 0.03
+      },
+      {
+        "model": "Personalised",
+        "hit_rate_at_10": 0.051,
+        "mrr": 0.025
+      }
+    ]
+  }
+}

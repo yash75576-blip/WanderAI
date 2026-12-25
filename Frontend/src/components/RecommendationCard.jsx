@@ -1,7 +1,8 @@
-import { Heart, Bookmark, X, Sparkles, MapPin, IndianRupee } from 'lucide-react';
+import { Heart, Bookmark, X, Sparkles, MapPin } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { formatPrice } from '../utils/price';
 
 export default function RecommendationCard({ item, onClick }) {
   const { handleInteraction } = useAppContext();
@@ -85,10 +86,12 @@ export default function RecommendationCard({ item, onClick }) {
           <h3 className="font-bold text-lg text-gray-900 leading-tight group-hover:text-brand-700 transition-colors line-clamp-2">
             {item.title}
           </h3>
-          <div className="flex items-center gap-1 font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-xl">
-            <span>★</span>
-            <span>{item.rating}</span>
-          </div>
+          {item.rating != null && (
+            <div className="flex items-center gap-1 font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-xl">
+              <span>★</span>
+              <span>{item.rating}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center text-sm text-gray-500 mb-3 gap-1">
@@ -119,8 +122,7 @@ export default function RecommendationCard({ item, onClick }) {
         {/* Footer Actions */}
         <div className="flex items-center justify-between mt-2 pt-4 border-t border-gray-100">
           <div className="flex items-center gap-0.5 text-lg font-bold text-gray-900">
-            <IndianRupee size={16} />
-            <span>{item.price.toLocaleString('en-IN')}</span>
+            <span>{formatPrice(item.price, item.currency)}</span>
           </div>
           
           <div className="flex gap-2">

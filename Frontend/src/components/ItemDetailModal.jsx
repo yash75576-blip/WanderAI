@@ -1,4 +1,5 @@
-import { X, Sparkles, MapPin, IndianRupee, Heart, Bookmark, ArrowRight } from 'lucide-react';
+import { X, Sparkles, MapPin, Heart, Bookmark, ArrowRight } from 'lucide-react';
+import { formatPrice } from '../utils/price';
 import { useAppContext } from '../context/AppContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -74,10 +75,12 @@ export default function ItemDetailModal({ item, onClose }) {
                 <span className="bg-brand-50 text-brand-700 font-semibold px-3 py-1 rounded-full text-sm">
                   {item.category}
                 </span>
-                <div className="flex items-center gap-1 font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full text-sm">
-                  <span>★</span>
-                  <span>{item.rating}</span>
-                </div>
+                {item.rating != null && (
+                  <div className="flex items-center gap-1 font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full text-sm">
+                    <span>★</span>
+                    <span>{item.rating}</span>
+                  </div>
+                )}
               </div>
 
               <h2 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
@@ -115,10 +118,9 @@ export default function ItemDetailModal({ item, onClose }) {
 
               <div className="mt-auto pt-6 border-t border-gray-100 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-gray-500 mb-1">Total Price</p>
+                  <p className="text-sm font-semibold text-gray-500 mb-1">Price from</p>
                   <div className="flex items-center gap-1 text-3xl font-bold text-gray-900">
-                    <IndianRupee size={24} />
-                    <span>{item.price.toLocaleString('en-IN')}</span>
+                    <span>{formatPrice(item.price, item.currency)}</span>
                   </div>
                 </div>
                 <motion.button 

@@ -1,6 +1,6 @@
 # WanderAI Backend
 
-FastAPI backend for the WanderAI travel recommendation MVP. This service owns application data only: users, profiles/preferences, interactions, and saved places. Recommendation generation is intentionally delegated to the ML team's service through an isolated client in `app/services/ml_service.py`.
+FastAPI backend for the WanderAI travel recommendation MVP. It stores users, preferences, interactions and saved places, and ranks real hotels, places and packages with the engine in `app/recommender/`.
 
 ## Prerequisites
 
@@ -29,11 +29,11 @@ JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=1440
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ML_SERVICE_URL=http://localhost:9000/recommendations
-ML_MOCK_MODE=true
+RECOMMENDATION_ENGINE=local
 ML_TIMEOUT_SECONDS=8
 ```
 
-Keep `ML_MOCK_MODE=true` until the ML service is ready.
+`RECOMMENDATION_ENGINE` can be `local` (the built-in engine), `service` (send requests to `ML_SERVICE_URL`) or `mock` (two fixed samples).
 
 ## Database Migrations
 
@@ -64,7 +64,7 @@ API docs:
 pytest
 ```
 
-Tests run against an in-memory database and mock ML mode.
+Tests run against an in-memory database and the real travel dataset.
 
 ## API Summary
 
@@ -80,10 +80,26 @@ Tests run against an in-memory database and mock ML mode.
 - `GET /api/saved-places`
 - `DELETE /api/saved-places/{place_id}`
 - `POST /api/recommendations`
+- `GET /api/evaluation`
 
-## ML Contract
+## Recommendation Engine
 
-FastAPI sends user/application context to `ML_SERVICE_URL`:
+`data/APS-04.db` is an unmodified copy of the hackathon's synthetic dataset, and is opened read-only.
+
+- `catalog.py` loads the dataset and scores keyword relevance (BM25).
+- `query.py` reads city, budget, stars, duration, themes and negations from English, Hindi, Tamil or Malayalam text. It uses a word list, not a language model, so wording outside the list is only matched as keywords.
+- `engine.py` combines the request with the user's preferences and history, and records the reason for each result.
+- `evaluate.py` measures it and writes `data/evaluation.json`, which the app's evaluation page shows:
+
+```powershell
+python -m app.recommender.evaluate
+```
+
+Limits that come from the dataset: it has no hotel amenities, so a request for a pool or wifi can only match descriptions. It has no exchange rates, so rupee budgets are not applied to prices in other currencies. The relevance labels mostly reward the right city, so compare every score with the "City filter only" row.
+
+## External ML Contract
+
+With `RECOMMENDATION_ENGINE=service`, FastAPI sends user/application context to `ML_SERVICE_URL`:
 
 ```json
 {
@@ -120,5 +136,3 @@ The ML service should return complete place data:
   ]
 }
 ```
-
-The backend does not rank, embed, vector-search, train, or duplicate the ML team's travel dataset.

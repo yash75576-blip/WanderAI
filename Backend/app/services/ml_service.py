@@ -2,9 +2,12 @@ from typing import Any
 
 import httpx
 from fastapi import HTTPException, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.recommender.catalog import get_catalog
+from app.recommender.engine import Profile, Recommender, to_payload
 from app.schemas.recommendation import MLRecommendationPayload, RecommendationResponse
 
 
@@ -61,8 +64,23 @@ def _normalize_ml_response(data: Any, source: str) -> RecommendationResponse:
         ) from exc
 
 
+def _recommend_locally(payload: MLRecommendationPayload) -> RecommendationResponse:
+    preferences = payload.preferences.model_dump() if payload.preferences else None
+    profile = Profile.from_app(preferences, payload.history)
+    try:
+        engine = Recommender(get_catalog(settings.catalog_db_path))
+    except FileNotFoundError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail="Travel dataset is missing") from exc
+    ranked = engine.recommend(payload.query, payload.filters, profile)
+    return RecommendationResponse(
+        recommendations=[to_payload(entry, position) for position, entry in enumerate(ranked)], source="local"
+    )
+
+
 async def get_recommendations_from_ml(payload: MLRecommendationPayload) -> RecommendationResponse:
-    if settings.ml_mock_mode:
+    if settings.recommendation_engine == "local":
+        return await run_in_threadpool(_recommend_locally, payload)
+    if settings.recommendation_engine == "mock":
         return RecommendationResponse(recommendations=MOCK_RECOMMENDATIONS, source="mock")
 
     try:

@@ -44,6 +44,11 @@ export const updatePreferences = (prefs) =>
 export const getRecommendations = (query = null, filters = {}, context = {}) =>
   client.post('/recommendations', { query, filters, context }).then((r) => r.data);
 
+// ─── Evaluation ───────────────────────────────────────────────────────────────
+
+export const getEvaluation = () =>
+  client.get('/evaluation').then((r) => r.data);
+
 // ─── Interactions ─────────────────────────────────────────────────────────────
 
 /**

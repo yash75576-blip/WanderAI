@@ -22,3 +22,4 @@ class MLRecommendationPayload(BaseModel):
     query: str | None
     filters: dict[str, Any]
     context: dict[str, Any]
+    history: list[tuple[str, str]] = Field(default_factory=list)  # (event, place id), oldest first

@@ -1,0 +1,220 @@
+"""Hybrid ranking: structured intent + keyword relevance + personal history."""
+from collections import Counter
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any
+
+from app.recommender.catalog import Catalog, Item, distance_km
+from app.recommender.query import APP_CATEGORIES, Intent, kinds_for, parse, region_key
+
+NEARBY_KM = 300
+WEIGHTS = {
+    "city": 6.0,  # the place asked for
+    "concept": 2.0,  # beach, heritage, family...
+    "text": 1.0,  # BM25 over names and descriptions
+    "limits": 2.0,  # price, stars, duration
+    "quality": 0.5,
+    "history_city": 2.0,
+    "home_city": 2.0,
+    "history_kind": 0.2,
+    "interest": 0.8,
+    "region": 1.0,
+}
+# How strongly each kind of behaviour counts. App and dataset event names are both listed.
+SIGNALS = {
+    "book": 1.0, "save": 0.9, "like": 0.8, "share": 0.7, "click": 0.5, "view": 0.3,
+    "saved_place": 0.9, "liked_place": 0.8, "clicked_recommendation": 0.5, "viewed_place": 0.3,
+}
+DISMISSALS = {"dismiss", "disliked_place"}
+
+
+@dataclass
+class Profile:
+    interests: set[str] = field(default_factory=set)
+    regions: set[str] = field(default_factory=set)
+    budget_max: Decimal | None = None
+    home_city: str | None = None
+    history: list[tuple[str, str]] = field(default_factory=list)  # (event, item id), oldest first
+
+    @classmethod
+    def from_app(cls, preferences: dict[str, Any] | None, history: list[tuple[str, str]] = ()) -> "Profile":
+        prefs = preferences or {}
+        interests: set[str] = set()
+        for value in [*prefs.get("preferred_categories", []), *prefs.get("interests", [])]:
+            key = value.strip().lower().replace(" ", "_")
+            interests |= APP_CATEGORIES.get(key, {key, key.rstrip("s")})
+        budget = prefs.get("budget_max")
+        return cls(
+            interests=interests,
+            regions={region_key(r) for r in prefs.get("preferred_locations", [])},
+            budget_max=Decimal(budget) if budget else None,
+            history=list(history),
+        )
+
+
+@dataclass
+class Scored:
+    item: Item
+    score: float
+    reasons: list[dict[str, str]]
+
+
+class Recommender:
+    def __init__(self, catalog: Catalog):
+        self.catalog = catalog
+
+    def recommend(
+        self, query: str | None = None, filters: dict[str, Any] | None = None,
+        profile: Profile | None = None, k: int = 12,
+    ) -> list[Scored]:
+        intent = parse(self.catalog, query, filters)
+        pool = [i for i in self.catalog.items.values() if self._allowed(i, intent)]
+        ranked = self.rank(pool, intent, profile)
+        # With no destination in mind, one city or category should not fill the page.
+        return ranked[:k] if intent.city else self._spread(ranked, k)
+
+    @staticmethod
+    def _allowed(item: Item, intent: Intent) -> bool:
+        if intent.type and item.type != intent.type:
+            return False
+        if intent.category and not item.kinds & intent.category:
+            return False
+        if intent.city:
+            return distance_km(intent.city, item.city) <= NEARBY_KM
+        return not intent.region or region_key(item.city.region) == intent.region
+
+    def rank(self, pool: list[Item], intent: Intent, profile: Profile | None = None) -> list[Scored]:
+        profile = profile or Profile()
+        cities, kinds, dismissed = Counter(), Counter(), set()
+        for event, item_id in profile.history:
+            item = self.catalog.items.get(item_id)
+            if item is None:
+                continue
+            if event in DISMISSALS:
+                dismissed.add(item_id)
+                continue
+            # Returning to a city matters more than what was done there, so cities are plain counts.
+            cities[item.city.id] += 1
+            if weight := SIGNALS.get(event):
+                dismissed.discard(item_id)
+                kinds[item.category] += weight
+        top_city = max(cities.values(), default=1)
+        top_kind = max(kinds.values(), default=1)
+
+        text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
+        top_text = max(text.values(), default=0) or 1
+
+        scored = []
+        for item in pool:
+            parts: dict[str, float] = {"quality": item.quality}
+            reasons: list[dict[str, str]] = []
+
+            def because(kind: str, message: str) -> None:
+                reasons.append({"type": kind, "text": message})
+
+            if intent.city:
+                if item.city.id == intent.city.id:
+                    parts["city"] = 1
+                    because("location", f"In {item.city.name}")
+                else:
+                    km = distance_km(intent.city, item.city)
+                    parts["city"] = max(0, 0.3 * (1 - km / NEARBY_KM))
+                    because("location", f"In {item.city.name}, about {km:.0f} km from {intent.city.name}")
+
+            if intent.concepts:
+                hits = sorted(c for c in intent.concepts if item.kinds & kinds_for(c))
+                parts["concept"] = len(hits) / len(intent.concepts)
+                if hits:
+                    because("semantic", f"Matches {', '.join(h.replace('_', ' ') for h in hits)}")
+            if any(item.kinds & kinds_for(c) for c in intent.excluded):
+                parts["concept"] = parts.get("concept", 0) - 1
+            if text:
+                parts["text"] = text[item.id] / top_text
+
+            limits = self._limits(item, intent, profile, because)
+            if limits:
+                parts["limits"] = sum(limits) / len(limits)
+            if intent.wants_cheap and item.price is not None and item.currency == "INR":
+                parts["limits"] = parts.get("limits", 0) + 1 / (1 + float(item.price) / 3000)
+
+            if item.city.id in cities:
+                parts["history_city"] = cities[item.city.id] / top_city
+                if not intent.city:
+                    because("personal", f"You have shown interest in {item.city.name}")
+            if item.category in kinds:
+                parts["history_kind"] = kinds[item.category] / top_kind
+            if profile.home_city == item.city.id:
+                parts["home_city"] = 1
+            if match := sorted(item.kinds & profile.interests):
+                parts["interest"] = 1
+                because("personal", f"Fits your interest in {match[0].replace('_', ' ')}")
+            if region_key(item.city.region) in profile.regions:
+                parts["region"] = 1
+                if not intent.city:
+                    because("personal", f"In {item.city.region}, one of your preferred regions")
+
+            score = sum(WEIGHTS[name] * value for name, value in parts.items())
+            if item.id in dismissed:
+                score -= 10
+            if not reasons:
+                because("quality", "Well rated in the travel catalogue")
+            scored.append(Scored(item, score, reasons[:4]))
+        return sorted(scored, key=lambda s: (-s.score, s.item.id))
+
+    @staticmethod
+    def _limits(item: Item, intent: Intent, profile: Profile, because) -> list[float]:
+        """One 0/1 entry for each limit that this item can actually be checked against."""
+        checks = []
+        cap = intent.price_max or profile.budget_max
+        # The dataset has no exchange rates, so a rupee limit says nothing about other currencies.
+        if cap and item.price is not None and item.currency == "INR":
+            ok = item.price <= cap
+            checks.append(float(ok))
+            because("budget", f"{'Within' if ok else 'Above'} your ₹{cap:,.0f} budget")
+        if intent.stars_min and item.stars is not None:
+            checks.append(float(item.stars >= intent.stars_min))
+            if checks[-1]:
+                because("quality", f"{item.stars}-star property")
+        if intent.duration_max and item.duration_minutes is not None:
+            checks.append(float(item.duration_minutes <= intent.duration_max))
+            if checks[-1]:
+                because("duration", f"Takes about {item.duration_minutes} minutes")
+        return checks
+
+    @staticmethod
+    def _spread(ranked: list[Scored], k: int) -> list[Scored]:
+        cities, kinds, chosen, later = Counter(), Counter(), [], []
+        for entry in ranked:
+            city, kind = entry.item.city.id, entry.item.category
+            if cities[city] < 3 and kinds[kind] < 4:
+                cities[city] += 1
+                kinds[kind] += 1
+                chosen.append(entry)
+                if len(chosen) == k:
+                    return chosen
+            else:
+                later.append(entry)
+        return (chosen + later)[:k]
+
+
+def to_payload(entry: Scored, position: int) -> dict[str, Any]:
+    item = entry.item
+    return {
+        "id": item.id,
+        "entity_type": item.type,
+        "name": item.name,
+        "city": item.city.name,
+        "region": item.city.region,
+        "category": item.category,
+        "rating": item.rating,
+        # Money stays a two-place decimal string plus its currency, never a float.
+        "cost": str(item.price) if item.price is not None else None,
+        "currency": item.currency,
+        "description": item.description,
+        "latitude": item.lat,
+        "longitude": item.lng,
+        "tags": item.tags,
+        "matchReasons": entry.reasons,
+        "isTopPick": position == 0,
+        "score": round(entry.score, 4),
+    }

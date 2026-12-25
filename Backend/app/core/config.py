@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,7 +14,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     ml_service_url: str = "http://localhost:9000/recommendations"
-    ml_mock_mode: bool = True
+    # local = built-in engine, service = external ML_SERVICE_URL, mock = two fixed samples
+    recommendation_engine: Literal["local", "service", "mock"] = "local"
+    catalog_db_path: str | None = None
     ml_timeout_seconds: float = 8.0
 
     @computed_field

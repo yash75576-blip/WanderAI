@@ -75,13 +75,51 @@ def test_interactions_and_saved_places(client, auth_headers):
     assert delete_response.status_code == 204
 
 
-def test_recommendations_use_mock_ml(client, auth_headers):
+def recommend(client, headers, query=None, **filters):
     response = client.post(
-        "/api/recommendations",
-        json={"query": "quiet weekend", "filters": {"region": "West India"}, "context": {}},
-        headers=auth_headers,
+        "/api/recommendations", json={"query": query, "filters": filters, "context": {}}, headers=headers
     )
     assert response.status_code == 200
-    body = response.json()
-    assert body["source"] == "mock"
-    assert len(body["recommendations"]) > 0
+    assert response.json()["source"] == "local"
+    return response.json()["recommendations"]
+
+
+def test_recommendations_come_from_the_dataset(client, auth_headers):
+    results = recommend(client, auth_headers, "heritage places in Jaipur", category="All")
+    assert results[0]["city"] == "Jaipur"
+    assert results[0]["category"] == "Heritage"
+    assert results[0]["id"].startswith("poi_")
+    assert results[0]["isTopPick"] and results[0]["matchReasons"]
+    assert len(results[0]["cost"].split(".")[1]) == 2
+
+
+def test_region_filter(client, auth_headers):
+    results = recommend(client, auth_headers, "quiet weekend", region="West India")
+    assert results
+    assert {r["region"] for r in results} == {"West India"}
+
+
+def test_disliked_place_drops_and_likes_personalise(client, auth_headers):
+    before = recommend(client, auth_headers)
+    client.post(
+        "/api/interactions", json={"interaction_type": "disliked_place", "place_id": before[0]["id"]}, headers=auth_headers
+    )
+    liked = recommend(client, auth_headers, "places in Gokarna")[0]
+    client.post(
+        "/api/interactions", json={"interaction_type": "liked_place", "place_id": liked["id"]}, headers=auth_headers
+    )
+    after = recommend(client, auth_headers)
+    assert before[0]["id"] not in [r["id"] for r in after]
+    assert after[0]["city"] == "Gokarna"
+
+
+def test_mock_mode(client, auth_headers, monkeypatch):
+    monkeypatch.setattr("app.services.ml_service.settings.recommendation_engine", "mock")
+    response = client.post("/api/recommendations", json={}, headers=auth_headers)
+    assert response.json()["source"] == "mock"
+
+
+def test_evaluation_report(client, auth_headers):
+    assert client.get("/api/evaluation").status_code in (401, 403)
+    report = client.get("/api/evaluation", headers=auth_headers).json()
+    assert report["search"]["queries"] == 120
