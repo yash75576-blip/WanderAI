@@ -5,7 +5,6 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: recommendation-engine
     healthCheckPath: /health
     autoDeployTrigger: checksPass
     envVars:
