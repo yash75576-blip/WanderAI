@@ -64,6 +64,10 @@ export const getLikelyCities = (home, visited = []) => {
 };
 
 /** @param {Object} trip  city_id, start_date, days, pace, travellers, budget, exclude */
+/** Turns one sentence into trip details. Missing parts come back as null. */
+export const readTrip = (text, today) =>
+  client.post('/plans/read', { text, today }).then((r) => r.data);
+
 export const planTrip = (trip) =>
   client.post('/plans', trip).then((r) => r.data);
 

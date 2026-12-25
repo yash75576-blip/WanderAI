@@ -20,7 +20,7 @@ import numpy as np
 from app.recommender.catalog import Catalog, get_catalog
 from app.recommender.engine import Profile, Recommender
 from app.recommender.model import SETTINGS, Space, Traveller, fit, measure, pairs, split
-from app.recommender.query import Intent, parse
+from app.recommender.query import PLACE_KINDS, Intent, parse
 from app.recommender.reviews import PATH as REVIEWS
 
 REPORT = Path(__file__).resolve().parents[2] / "data" / "evaluation.json"
@@ -204,7 +204,7 @@ def evaluate_planner(catalog: Catalog, days: int = 3) -> dict:
         value = np.array([0.4 + 0.6 * i.quality for i in items])
         weekdays = [(start.weekday() + n) % 7 for n in range(days)]
         routes = [planner.day_routes(items, city, w, "balanced") for w in weekdays]
-        sets = planner.combine(routes, value, np.zeros(len(items), dtype=int), None)
+        sets = planner.Days(routes, np.zeros(len(items), dtype=int), None).best(value)
         plans = {"Our planner": [planner.order(r, items, city, m) for r, m in zip(routes, sets)]}
 
         def simple(prefer):
@@ -241,6 +241,39 @@ def evaluate_planner(catalog: Catalog, days: int = 3) -> dict:
     }
 
 
+def evaluate_groups(catalog: Catalog, days: int = 2, size: int = 4, per_city: int = 3) -> dict:
+    """Fair group plans against planning for the average or for one person. Everyone gets two random interests."""
+    from app import planner
+
+    rng, start = np.random.default_rng(0), date(2027, 1, 1)
+    kinds = sorted(PLACE_KINDS | {"heritage", "adventure", "wellness"})
+    lowest, mean = defaultdict(list), defaultdict(list)
+    for city in catalog.cities.values():
+        items = [i for i in catalog.items.values() if i.city.id == city.id and i.type == "poi"]
+        routes = [planner.day_routes(items, city, (start.weekday() + n) % 7, "balanced") for n in range(days)]
+        trip = planner.Days(routes, np.zeros(len(items), dtype=int), None)
+        chosen = lambda value: np.array([sum(trip.best(value)) >> n & 1 for n in range(len(items))])
+        for _ in range(per_city):
+            wants = [set(rng.choice(kinds, 2, replace=False)) for _ in range(size)]
+            value = np.array([
+                [0.4 + 0.6 * i.quality + planner.THEME_BONUS * bool(i.kinds & w) for i in items] for w in wants
+            ])
+            best = np.array([row @ chosen(row) for row in value])
+            for name, plan in {
+                "Our fair plan": chosen(value), "Best for the average": chosen(value.mean(0)), "Best for one person": chosen(value[0]),
+            }.items():
+                share = value @ plan / best
+                lowest[name].append(share.min())
+                mean[name].append(share.mean())
+    return {
+        "groups": len(catalog.cities) * per_city, "size": size, "days": days,
+        "metrics": [
+            {"model": name, "least_satisfied": round(float(np.mean(lowest[name])), 3), "average": round(float(np.mean(mean[name])), 3)}
+            for name in lowest
+        ],
+    }
+
+
 def _fits(route, base) -> bool:
     from app import planner
 
@@ -254,6 +287,7 @@ def main() -> None:
     report = {"search": evaluate_queries(catalog, profiles), "next_place": evaluate_next_place(catalog, profiles)}
     report["wording"] = evaluate_wording(catalog)
     report["planner"] = evaluate_planner(catalog)
+    report["groups"] = evaluate_groups(catalog)
     report["reviews"] = json.loads(REVIEWS.read_text(encoding="utf-8"))["measured"]  # measured when it was trained
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))

@@ -204,6 +204,28 @@
       }
     ]
   },
+  "groups": {
+    "groups": 180,
+    "size": 4,
+    "days": 2,
+    "metrics": [
+      {
+        "model": "Our fair plan",
+        "least_satisfied": 0.936,
+        "average": 0.963
+      },
+      {
+        "model": "Best for the average",
+        "least_satisfied": 0.926,
+        "average": 0.967
+      },
+      {
+        "model": "Best for one person",
+        "least_satisfied": 0.847,
+        "average": 0.931
+      }
+    ]
+  },
   "reviews": {
     "english_reviews": 3587,
     "other_language_sentences": 28,

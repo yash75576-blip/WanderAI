@@ -12,6 +12,10 @@ A Tamil search for "I want to see elephants and tigers". None of these words are
 
 ![Tamil search returning elephant camps](docs/tamil-search.jpg)
 
+Each day's route on a map the app draws itself:
+
+![Trip map for three days in Jaipur](docs/trip-map.jpg)
+
 What guests like and complain about at each hotel, with their own words, in up to seven languages:
 
 ![Review pros and cons for a hotel in Kochi](docs/hotel-reviews.jpg)
@@ -40,6 +44,9 @@ flowchart LR
 - **Review model:** learns from the ratings of 3,587 English hotel reviews. A review has one rating but several sentences, so its rating is modelled as the average score of its sentences (ridge regression on the language model's vectors). The same weights then score sentences in Hindi, Tamil, Malayalam, Bengali, Marathi and Telugu.
 - **Query reader:** picks out the city, price, star rating, duration and negations ("not crowded").
 - **Ranker:** combines these signals with keyword search. A search follows the request first, then personal taste. Likes, saves and skips change the next suggestions straight away.
+- **Trip sentence reader:** turns "3 days in Jaipur under ₹15,000 with kids", in English, Hindi or Hindi in Latin letters, into a city, dates, days, people, budget, pace and interests. It uses written rules, says what it assumed, and leaves every detail open to change.
+- **Group trips:** each person gets a name and interests. The planner knows every set of activities the days can hold, so it finds the plan in which the least satisfied person gets the largest share of their own ideal trip.
+- **Trip map:** drawn by the app from the dataset's coordinates, without a map service.
 - **Trip planner:** dynamic programming over every group of a city's activities. For each day it finds the groups that can be finished in time, then joins the days without repeats and keeps the best total within the budget. The tests compare it with trying every order and every split on smaller cases.
 
 ## Measured results
@@ -68,6 +75,16 @@ The app asks new travellers for their home city because of this result.
 | Nearest activity first | 9.2 | 20 min |
 | Best match first | 8.4 | 34 min |
 
+**Group trips.** 180 made-up groups of four, each person with two random interests, on two-day trips. A share of 100% is the best trip possible if it were planned only for that person.
+
+| Plan | Least satisfied person's share | Average share |
+|---|---|---|
+| **Our fair plan** | **94%** | 96% |
+| Best for the average | 93% | 97% |
+| Best for one person | 85% | 93% |
+
+**Reading a trip sentence.** All 36 test sentences (20 English, 12 Hindi, 4 Hindi in Latin letters) were read correctly on the first scored run. They were written before the reader, but by the same author, so real requests will fail more often. Later fixes came from other, messier sentences.
+
 **Search.** The first column is ranking quality (NDCG) on the dataset's 120 labelled queries. The second is the share of the top 10 in the right category, for 24 everyday requests in four languages.
 
 | Method | 120 labelled queries | Everyday wording |
@@ -94,6 +111,7 @@ What these numbers do not show:
 - If the home city is known, a simple rule does as well as the trained model. Within a home region the dataset spreads visits evenly between cities, so there is little left to learn. The limit above assumes exactly that spread.
 - Two further ideas did not help and were left out: training on shortened histories, and learning the search ranking from the labelled queries. On queries it had not seen, the learned ranking scored 0.65 against 0.66 for the current one.
 - The 7,500 reviews are built from only 82 different sentences, so a random split would test on sentences already seen. The review results are small checks for that reason, and the 28 sentences were also looked at while choosing settings. The model fits the remarks in this dataset. It would not judge new kinds of remark reliably.
+- The group shares measure how well a plan fits the interests people pick. Nobody has rated a real group trip.
 - The planner is optimal for its own rules. Its travel times are estimates from straight-line distance.
 - The dataset is synthetic. It has no photos, hotel amenities or exchange rates, so the app shows labelled photos of the real city instead of the made-up place, cannot filter by amenity, and applies rupee budgets only to rupee prices.
 

@@ -3,11 +3,12 @@
 1. The recommender scores every activity in the city for this traveller.
 2. For each day, `day_routes` finds the earliest possible finish for every set of activities that fits
    between opening and closing times, closed days, visit lengths, travel and lunch (Held-Karp, layer by layer).
-3. `combine` joins the days, so no activity repeats, and picks the best total within the budget.
+3. `Days` joins the days, so no activity repeats, and picks the best total within the budget.
 
 The result is optimal for the activities considered, under the travel estimate below.
 """
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -16,12 +17,13 @@ import numpy as np
 
 from app.recommender.catalog import Item, distance_km
 from app.recommender.engine import DISMISSALS, KEPT, Profile, Recommender
-from app.recommender.query import Intent
+from app.recommender.query import Intent, kinds_for
 
 PACE = {"relaxed": (10 * 60, 17 * 60), "balanced": (9 * 60, 19 * 60), "packed": (8 * 60, 21 * 60)}
 LUNCH_FROM, LUNCH_MINUTES = 12 * 60 + 30, 60
 CONSIDERED = 15  # the best-matching activities the optimiser chooses from: every one the dataset has per city
 MAX_DAYS = 5
+THEME_BONUS = 0.8  # an activity of a kind they asked for is worth about two others
 LATE = 10**6  # stands for "impossible"
 TRAVEL_PENALTY = 0.001  # per minute: breaks ties towards less travelling
 
@@ -93,33 +95,54 @@ def day_routes(items: list[Item], base, weekday: int, pace: str) -> Routes:
     return Routes(total, finish, parent)
 
 
-def combine(days: list[Routes], value: np.ndarray, cost: np.ndarray, budget: int | None) -> list[int]:
-    """The best set of activities for each day. `cost` and `budget` are whole numbers of the smallest coin."""
-    size = len(days[0].travel)
-    masks = np.arange(size)
-    bits = masks[:, None] >> np.arange(len(value)) & 1
-    worth, spent = bits @ value, bits @ cost
-    affordable = spent <= budget if budget is not None else np.ones(size, dtype=bool)
+def fairest(worth: np.ndarray, possible: np.ndarray) -> np.ndarray:
+    """Scores every set of activities for a group. `worth` has a row per set and a column per traveller.
 
-    best = np.full(size, LATE)
-    best[0] = 0
-    chosen = []
-    for day in days:
-        joined, pick = np.full(size, LATE), np.zeros(size, dtype=int)
-        reached = masks[best < LATE]
-        for today in masks[(day.travel < LATE) & affordable]:
-            free = reached[reached & today == 0]
-            union, minutes = free | today, best[free] + day.travel[today]
-            better = minutes < joined[union]
-            joined[union[better]], pick[union[better]] = minutes[better], today
-        best = joined
-        chosen.append(pick)
-    score = np.where((best < LATE) & affordable, worth - TRAVEL_PENALTY * best, -np.inf)
-    mask, plan = int(score.argmax()), []
-    for pick in reversed(chosen):
-        plan.append(int(pick[mask]))
-        mask ^= plan[-1]
-    return plan[::-1]
+    A traveller's share is what a set is worth to them, against the best possible trip made only for them.
+    The set with the highest lowest share wins. Within one percentage point, the average share decides.
+    """
+    share = worth / np.maximum(worth[possible].max(0), 1e-9)
+    return np.floor(share.min(1) * 100 + 1e-9) + share.mean(1)
+
+
+class Days:
+    """Every set of activities the days can hold between them, within the budget.
+
+    `cost` and `budget` are whole numbers of the smallest coin. This is the slow part and does not depend
+    on taste, so a group shares it.
+    """
+
+    def __init__(self, days: list[Routes], cost: np.ndarray, budget: int | None) -> None:
+        size = len(days[0].travel)
+        masks = np.arange(size)
+        self.bits = masks[:, None] >> np.arange(len(cost)) & 1
+        affordable = self.bits @ cost <= budget if budget is not None else np.ones(size, dtype=bool)
+
+        self.minutes = np.full(size, LATE)  # least travel for each set
+        self.minutes[0] = 0
+        self.chosen = []
+        for day in days:
+            joined, pick = np.full(size, LATE), np.zeros(size, dtype=int)
+            reached = masks[self.minutes < LATE]
+            for today in masks[(day.travel < LATE) & affordable]:
+                free = reached[reached & today == 0]
+                union, minutes = free | today, self.minutes[free] + day.travel[today]
+                better = minutes < joined[union]
+                joined[union[better]], pick[union[better]] = minutes[better], today
+            self.minutes = joined
+            self.chosen.append(pick)
+        self.possible = (self.minutes < LATE) & affordable
+
+    def best(self, value: np.ndarray) -> list[int]:
+        """The best set for each day. `value` has one entry per activity, or a row per traveller for a group."""
+        worth, travel = self.bits @ value.T, TRAVEL_PENALTY * self.minutes
+        if value.ndim == 2:
+            worth, travel = fairest(worth, self.possible), travel / len(self.bits[0])  # shares are smaller numbers
+        mask, plan = int(np.where(self.possible, worth - travel, -np.inf).argmax()), []
+        for pick in reversed(self.chosen):
+            plan.append(int(pick[mask]))
+            mask ^= plan[-1]
+        return plan[::-1]
 
 
 def order(routes: Routes, items: list[Item], base, mask: int) -> list[int]:
@@ -153,7 +176,10 @@ def coins(amount: Decimal) -> int:
 def make_plan(
     engine: Recommender, profile: Profile, city_id: str, start: date, days: int, pace: str = "balanced",
     travellers: int = 1, budget: Decimal | None = None, exclude: frozenset[str] = frozenset(),
+    themes: frozenset[str] = frozenset(), avoid: frozenset[str] = frozenset(),
+    companions: Sequence[frozenset[str]] = (), fair: bool = True,
 ) -> dict:
+    """`companions` are the interests of each other person the plan should suit. `themes` and `avoid` are concepts from query.WORDS. Avoided kinds of activity are never planned."""
     catalog = engine.catalog
     city = catalog.cities.get(city_id)
     if city is None:
@@ -170,7 +196,9 @@ def make_plan(
             kept.discard(item_id)
 
     local = [i for i in catalog.items.values() if i.city.id == city_id and i.id not in exclude]
-    intent = Intent(city=city)
+    intent = Intent(city=city, wants_cheap="budget" in themes)
+    offered = {c for c in themes - {"budget"} if any(i.kinds & kinds_for(c) for i in local)}
+    intent.concepts = offered
     left = None if budget is None else coins(budget)
     nights, rooms = days - 1, math.ceil(travellers / 2)
     hotel = None
@@ -190,7 +218,10 @@ def make_plan(
             left -= price[hotel.item.id]
     base = hotel.item if hotel else city
 
-    pool = [i for i in local if i.type == "poi" and (i.id in kept or i.id not in dismissed)]
+    pool = [
+        i for i in local
+        if i.type == "poi" and (i.id in kept or i.id not in dismissed) and not any(i.kinds & kinds_for(c) for c in avoid)
+    ]
     ranked = engine.rank(pool, intent, Profile(profile.interests, profile.regions, None, profile.home_city,
                                               [h for h in profile.history if h[1] not in kept | dismissed]))
     ranked.sort(key=lambda s: s.item.id not in kept)  # places they liked or saved come first
@@ -199,15 +230,33 @@ def make_plan(
     if not items:
         raise PlanError(f"No activities are left to plan in {city.name}.")
     low, high = min(s.score for s in ranked), max(s.score for s in ranked)
-    value = np.array([
-        1.5 if s.item.id in kept else 0.4 + 0.6 * ((s.score - low) / (high - low) if high > low else 1) for s in ranked
+    own = np.array([
+        (1.5 if s.item.id in kept else 0.4 + 0.6 * ((s.score - low) / (high - low) if high > low else 1))
+        + THEME_BONUS * any(s.item.kinds & kinds_for(c) for c in offered)
+        for s in ranked
     ])
+    group = [own + [THEME_BONUS * bool(i.kinds & profile.interests) for i in items]]
+    for interests in companions:
+        scores = {s.item.id: s.score for s in engine.rank(items, intent, Profile(set(interests)))}
+        low, high = min(scores.values()), max(scores.values())
+        group.append(np.array([
+            0.4 + 0.6 * ((scores[i.id] - low) / (high - low) if high > low else 1)
+            + THEME_BONUS * bool(i.kinds & interests) + THEME_BONUS * any(i.kinds & kinds_for(c) for c in offered)
+            for i in items
+        ]))
+    value = (np.array(group) if fair else np.mean(group, 0)) if companions else own
     cost = np.array([coins(i.price or Decimal(0)) * travellers for i in items], dtype=np.int64)
 
     dates = [start + timedelta(days=n) for n in range(days)]
     weekly = {w: day_routes(items, base, w, pace) for w in {d.weekday() for d in dates}}
     routes = [weekly[d.weekday()] for d in dates]
-    chosen = combine(routes, value, cost, left)
+    trip = Days(routes, cost, left)
+    chosen = trip.best(value)
+    shares = []
+    for worth in group if companions else []:
+        alone = trip.best(worth)
+        total = lambda masks: sum(w for mask in masks for n, w in enumerate(worth) if mask >> n & 1)
+        shares.append(total(chosen) / (total(alone) or 1))
 
     planned = []
     for day, route, mask in zip(dates, routes, chosen):
@@ -221,5 +270,5 @@ def make_plan(
     stay = hotel.item.price * nights * rooms if hotel else Decimal(0)
     return {
         "city": city, "currency": catalog.currencies[city_id], "hotel": hotel, "nights": nights, "rooms": rooms,
-        "days": planned, "reasons": reasons, "stay_cost": stay, "activity_cost": activities, "total": stay + activities,
+        "days": planned, "reasons": reasons, "shares": shares, "stay_cost": stay, "activity_cost": activities, "total": stay + activities,
     }

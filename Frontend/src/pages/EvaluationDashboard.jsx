@@ -81,6 +81,13 @@ export default function EvaluationDashboard() {
         max={15}
       />
       <BarList
+        title="Fair group trips"
+        note={`How much of their own ideal trip the least satisfied traveller gets. ${data.groups.groups} made-up groups of ${data.groups.size}, each person with two random interests, on ${data.groups.days}-day trips.`}
+        rows={data.groups.metrics}
+        field="least_satisfied"
+        percent
+      />
+      <BarList
         title="Hotel review model"
         note={`How often praise scores above a complaint, where 50% is a coin toss. Ours learned from the ratings of ${data.reviews.english_reviews.toLocaleString('en-IN')} English reviews; the untrained one is the language model alone. These are small checks, because the reviews repeat few sentences: the ${data.reviews.other_language_sentences} sentences in ${data.reviews.other_languages} other languages were labelled by hand and also looked at while choosing the settings.`}
         rows={[

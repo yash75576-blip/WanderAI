@@ -124,6 +124,15 @@ export default function HowItWorks() {
       </section>
 
       <section>
+        <h2 className={heading}>How a sentence or a group becomes a trip</h2>
+        <p className="text-gray-600 leading-relaxed">
+          Written rules find the city, dates, days, people, budget and interests in your sentence, in English or Hindi, and
+          tell you what they had to assume. For a group, the planner compares every set of activities that fits your days. It
+          picks the one where the least satisfied person still gets the most of their own ideal trip.
+        </p>
+      </section>
+
+      <section>
         <h2 className={heading}>How hotel reviews become pros and cons</h2>
         <p className="text-gray-600 leading-relaxed">
           A second model of ours learned from the ratings on 3,587 English reviews. A review has one rating but several

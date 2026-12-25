@@ -19,6 +19,7 @@ Copy `.env.example` to `.env`. Every setting is optional in development. In any 
 | `evaluate.py` | Measures it and writes `data/evaluation.json`, which the website shows |
 
 `app/planner.py` builds the day-by-day trips. Its module notes explain the algorithm.
+`app/trip_text.py` reads a trip from one sentence. `data/trip_sentences.json` holds its test sentences.
 
 If the dataset changes, run `semantic`, `model`, `reviews` and `evaluate` again, in that order.
 
