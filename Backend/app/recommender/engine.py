@@ -1,10 +1,13 @@
-"""Hybrid ranking: structured intent + keyword relevance + personal history."""
+"""Hybrid ranking: structured intent + keywords + meaning + our own trained suggestion model."""
 from collections import Counter
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+import numpy as np
+
 from app.recommender.catalog import Catalog, Item, distance_km
+from app.recommender.model import get_model
 from app.recommender.query import APP_CATEGORIES, Intent, kinds_for, parse, region_key
 from app.recommender.semantic import get_index
 
@@ -16,17 +19,11 @@ WEIGHTS = {
     "meaning": 2.0,  # multilingual embedding similarity
     "limits": 2.0,  # price, stars, duration
     "quality": 0.5,
-    "history_city": 2.0,
-    "home_city": 2.0,
-    "history_kind": 0.2,
+    "personal": 3.0,  # our trained model's prediction for this traveller
     "interest": 0.8,
     "region": 1.0,
 }
-# How strongly each kind of behaviour counts. App and dataset event names are both listed.
-SIGNALS = {
-    "book": 1.0, "save": 0.9, "like": 0.8, "share": 0.7, "click": 0.5, "view": 0.3,
-    "saved_place": 0.9, "liked_place": 0.8, "clicked_recommendation": 0.5, "viewed_place": 0.3,
-}
+KEPT = {"save", "like", "book", "saved_place", "liked_place"}
 DISMISSALS = {"dismiss", "disliked_place"}
 
 
@@ -65,6 +62,7 @@ class Recommender:
     def __init__(self, catalog: Catalog, use_model: bool = True):
         self.catalog = catalog
         self.index = get_index(catalog) if use_model else None
+        self.model = get_model(catalog)
 
     def recommend(
         self, query: str | None = None, filters: dict[str, Any] | None = None,
@@ -88,7 +86,7 @@ class Recommender:
 
     def rank(self, pool: list[Item], intent: Intent, profile: Profile | None = None) -> list[Scored]:
         profile = profile or Profile()
-        cities, kinds, dismissed = Counter(), Counter(), set()
+        cities, kept, dismissed = Counter(), set(), set()
         for event, item_id in profile.history:
             item = self.catalog.items.get(item_id)
             if item is None:
@@ -96,13 +94,11 @@ class Recommender:
             if event in DISMISSALS:
                 dismissed.add(item_id)
                 continue
-            # Returning to a city matters more than what was done there, so cities are plain counts.
             cities[item.city.id] += 1
-            if weight := SIGNALS.get(event):
+            if event in KEPT:
+                kept.add(item_id)
                 dismissed.discard(item_id)
-                kinds[item.category] += weight
-        top_city = max(cities.values(), default=1)
-        top_kind = max(kinds.values(), default=1)
+        personal = self._personal(pool, profile)
 
         text = {i.id: self.catalog.bm25(intent.terms, i) for i in pool} if intent.terms else {}
         top_text = max(text.values(), default=0) or 1
@@ -148,14 +144,12 @@ class Recommender:
             if intent.wants_cheap and item.price is not None and item.currency == "INR":
                 parts["limits"] = parts.get("limits", 0) + 1 / (1 + float(item.price) / 3000)
 
-            if item.city.id in cities:
-                parts["history_city"] = cities[item.city.id] / top_city
-                if not intent.city:
+            if personal:
+                parts["personal"] = personal[item.id]
+                if not intent.city and item.city.id in cities:
                     because("personal", f"You have shown interest in {item.city.name}")
-            if item.category in kinds:
-                parts["history_kind"] = kinds[item.category] / top_kind
-            if profile.home_city == item.city.id:
-                parts["home_city"] = 1
+                elif not intent.city and personal[item.id] >= 0.8:
+                    because("personal", "Suggested by travel patterns similar to yours")
             if match := sorted(item.kinds & profile.interests):
                 parts["interest"] = 1
                 because("personal", f"Fits your interest in {match[0].replace('_', ' ')}")
@@ -167,10 +161,22 @@ class Recommender:
             score = sum(WEIGHTS[name] * value for name, value in parts.items())
             if item.id in dismissed:
                 score -= 10
+            elif item.id in kept and not intent.text:
+                score -= 5  # when browsing, make room for places they have not picked yet
             if not reasons:
                 because("quality", "Well rated in the travel catalogue")
             scored.append(Scored(item, score, reasons[:4]))
         return sorted(scored, key=lambda s: (-s.score, s.item.id))
+
+    def _personal(self, pool: list[Item], profile: Profile) -> dict[str, float]:
+        """The trained model's score for each candidate, stretched to 0..1."""
+        if not self.model or not pool or not (profile.history or profile.home_city or profile.regions):
+            return {}
+        space = self.model.space
+        traveller = space.traveller(profile.history, profile.home_city, profile.regions, profile.interests)
+        scores = self.model.scores(traveller)[[space.position[i.id] for i in pool]]
+        low, high = float(np.min(scores)), float(np.max(scores))
+        return {i.id: (float(s) - low) / (high - low) for i, s in zip(pool, scores)} if high > low else {}
 
     @staticmethod
     def _limits(item: Item, intent: Intent, profile: Profile, because) -> list[float]:

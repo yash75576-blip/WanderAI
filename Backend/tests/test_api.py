@@ -109,8 +109,8 @@ def test_disliked_place_drops_and_likes_personalise(client, auth_headers):
         "/api/interactions", json={"interaction_type": "liked_place", "place_id": liked["id"]}, headers=auth_headers
     )
     after = recommend(client, auth_headers)
-    assert before[0]["id"] not in [r["id"] for r in after]
-    assert after[0]["city"] == "Gokarna"
+    assert not {before[0]["id"], liked["id"]} & {r["id"] for r in after}
+    assert {r["region"] for r in after[:5]} == {"South India"} != {r["region"] for r in before[:5]}
 
 
 def test_mock_mode(client, auth_headers, monkeypatch):

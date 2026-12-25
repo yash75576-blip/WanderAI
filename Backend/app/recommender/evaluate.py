@@ -9,12 +9,15 @@ Three tests, because they answer different questions:
 import json
 import math
 import random
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
+import numpy as np
+
 from app.recommender.catalog import Catalog, get_catalog
-from app.recommender.engine import DISMISSALS, Profile, Recommender
+from app.recommender.engine import Profile, Recommender
+from app.recommender.model import SETTINGS, Space, Traveller, fit, measure, pairs, split
 from app.recommender.query import Intent, parse
 
 REPORT = Path(__file__).resolve().parents[2] / "data" / "evaluation.json"
@@ -100,42 +103,31 @@ def evaluate_queries(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
     }
 
 
-def evaluate_next_place(catalog: Catalog, profiles: dict[str, Profile], k: int = 10) -> dict:
-    """Hide each user's latest new place, rank everything they had not seen, and look for it."""
-    engine = Recommender(catalog)
-    cases, visible = [], Counter()
-    for user_id in sorted(profiles):
-        full = profiles[user_id]
-        for position in range(len(full.history) - 1, 2, -1):
-            event, target = full.history[position]
-            past = full.history[:position]
-            if event not in DISMISSALS | {"search"} and target not in {i for _, i in past}:
-                cases.append((full, past, target))
-                visible.update(i for e, i in past if e not in DISMISSALS)
-                break
+def evaluate_next_place(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
+    """Hide each traveller's latest new place, then rank everything they had not seen."""
+    space = Space(catalog)
+    train, validation, test = split(space, profiles)
+    # This copy never sees the hidden places, unlike the one the app uses.
+    model = fit(space, pairs(train + validation), **SETTINGS)
+    popularity = np.bincount([target for _, target, *_ in train + validation], minlength=len(space.items))
+    quality = space.quality * 0.01  # breaks ties in the simple rules
+
+    def region_rule(traveller, *_):
+        match = space.matches(traveller)
+        return match[:, 5] + 0.5 * match[:, 6] + quality
 
     variants = {
-        "Popularity": None,
-        "Home city only": lambda p, past: Profile(home_city=p.home_city),
-        "Interests only": lambda p, past: Profile(interests=p.interests),
-        "History only (what the app has)": lambda p, past: Profile(history=past),
-        "Personalised": lambda p, past: Profile(interests=p.interests, home_city=p.home_city, history=past),
+        "Popularity": lambda *_: popularity,
+        "Most visited cities": lambda t, *_: space.matches(t)[:, 0] + quality,
+        "Home city, then home region": region_rule,
+        "Our model, history only (as in the app)": lambda t, *_: model.scores(Traveller(t.history)),
+        "Our model": lambda t, *_: model.scores(t),
     }
-    results = []
-    for name, build in variants.items():
-        hits, reciprocal = [], []
-        for full, past, target in cases:
-            seen = {i for _, i in past}
-            pool = [i for i in catalog.items.values() if i.id not in seen]
-            if build is None:
-                ranked = sorted((i.id for i in pool), key=lambda i: (-visible[i], i))
-            else:
-                ranked = [s.item.id for s in engine.rank(pool, Intent(), build(full, past))]
-            rank = ranked.index(target) + 1
-            hits.append(rank <= k)
-            reciprocal.append(1 / rank)
-        results.append({"model": name, "hit_rate_at_10": round(mean(hits), 3), "mrr": round(mean(reciprocal), 3)})
-    return {"users": len(cases), "metrics": results}
+    return {
+        "users": len(test),
+        "training_examples": len(train) + len(validation),
+        "metrics": [{"model": name, **measure(score, space, test)} for name, score in variants.items()],
+    }
 
 
 # (expected category, the same request in English, Hindi, Tamil and Malayalam)

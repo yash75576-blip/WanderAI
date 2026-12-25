@@ -88,46 +88,52 @@
       },
       {
         "model": "Hybrid + personal",
-        "ndcg": 0.65,
-        "precision": 0.494,
+        "ndcg": 0.659,
+        "precision": 0.507,
         "ndcg_by_group": {
-          "poi": 0.512,
-          "en-IN": 0.608,
+          "poi": 0.52,
+          "en-IN": 0.618,
           "hotel": 0.798,
-          "ta": 0.776,
-          "hi": 0.771,
-          "package": 0.258,
-          "ml": 0.575
+          "ta": 0.772,
+          "hi": 0.775,
+          "package": 0.309,
+          "ml": 0.603
         }
       }
     ]
   },
   "next_place": {
-    "users": 592,
+    "users": 600,
+    "training_examples": 8655,
     "metrics": [
       {
         "model": "Popularity",
-        "hit_rate_at_10": 0.008,
+        "destination_in_top_5": 0.078,
+        "hit_rate_at_10": 0.01,
         "mrr": 0.008
       },
       {
-        "model": "Home city only",
-        "hit_rate_at_10": 0.061,
-        "mrr": 0.027
+        "model": "Most visited cities",
+        "destination_in_top_5": 0.287,
+        "hit_rate_at_10": 0.067,
+        "mrr": 0.025
       },
       {
-        "model": "Interests only",
-        "hit_rate_at_10": 0.005,
-        "mrr": 0.005
+        "model": "Home city, then home region",
+        "destination_in_top_5": 0.388,
+        "hit_rate_at_10": 0.062,
+        "mrr": 0.033
       },
       {
-        "model": "History only (what the app has)",
-        "hit_rate_at_10": 0.061,
-        "mrr": 0.03
+        "model": "Our model, history only (as in the app)",
+        "destination_in_top_5": 0.36,
+        "hit_rate_at_10": 0.05,
+        "mrr": 0.029
       },
       {
-        "model": "Personalised",
-        "hit_rate_at_10": 0.051,
+        "model": "Our model",
+        "destination_in_top_5": 0.38,
+        "hit_rate_at_10": 0.047,
         "mrr": 0.025
       }
     ]
