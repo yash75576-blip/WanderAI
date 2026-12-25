@@ -134,8 +134,8 @@ def evaluate_next_place(catalog: Catalog, profiles: dict[str, Profile]) -> dict:
         return np.sort(chance)[-5:].sum()
 
     variants = {
-        "Popularity": lambda *_: popularity,
-        "Most visited cities": lambda t, *_: space.matches(t)[:, 0] + quality,
+        "Most popular places overall": lambda *_: popularity,
+        "Traveller's own most visited cities": lambda t, *_: space.matches(t)[:, 0] + quality,
         "Home city, then home region": region_rule,
         "Our model, history only": lambda t, *_: model.scores(Traveller(t.history)),
         "Our model, home city only (new traveller)": lambda t, *_: model.scores(

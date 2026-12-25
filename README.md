@@ -44,8 +44,8 @@ Run `python -m app.recommender.evaluate` in `Backend/` to reproduce these.
 
 | Method | Right city in the top 5 |
 |---|---|
-| Popularity (what a new traveller would get otherwise) | 7.8% |
-| Most visited cities | 28.7% |
+| Most popular places overall (all a new traveller could get otherwise) | 7.8% |
+| The traveller's own most visited cities | 28.7% |
 | **Our model, history only** | **36.0%** |
 | **Our model, home city only (a new traveller)** | **38.3%** |
 | Our model, both | 38.0% |

@@ -108,13 +108,13 @@
     "training_examples": 8655,
     "metrics": [
       {
-        "model": "Popularity",
+        "model": "Most popular places overall",
         "destination_in_top_5": 0.078,
         "hit_rate_at_10": 0.01,
         "mrr": 0.008
       },
       {
-        "model": "Most visited cities",
+        "model": "Traveller's own most visited cities",
         "destination_in_top_5": 0.287,
         "hit_rate_at_10": 0.067,
         "mrr": 0.025
