@@ -63,4 +63,6 @@ if (website / "index.html").is_file():
         file = (website / path).resolve()
         # Unknown paths are pages of the single-page app. Never leave the website folder.
         inside = file.is_relative_to(website) and file.is_file()
-        return FileResponse(file if inside else website / "index.html")
+        # Google's sign-in button needs the page address when testing over plain http.
+        headers = {"Referrer-Policy": "no-referrer-when-downgrade"} if settings.app_env == "development" else None
+        return FileResponse(file if inside else website / "index.html", headers=headers)

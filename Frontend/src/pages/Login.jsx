@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useNavigate, Link } from 'react-router-dom';
 import { Compass, ArrowLeft, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import GoogleButton from '../components/GoogleButton';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Login() {
-  const { handleLogin, handleRegister } = useAppContext();
+  const { handleLogin, handleRegister, handleGoogle } = useAppContext();
   const navigate = useNavigate();
 
   const [isLogin, setIsLogin] = useState(false);
@@ -15,6 +16,24 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // A Google sign-in waiting for the password of the email account it belongs to.
+  const [waiting, setWaiting] = useState(null);
+
+  const withGoogle = async (credential, existingPassword) => {
+    setFormError('');
+    setIsLoading(true);
+    const result = await handleGoogle(credential, existingPassword);
+    setIsLoading(false);
+    if (result.success) {
+      navigate('/explore');
+    } else if (result.needsPassword) {
+      setPassword('');
+      setWaiting(credential);
+    } else {
+      setFormError(result.error);
+    }
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -149,6 +168,28 @@ export default function Login() {
             )}
           </AnimatePresence>
 
+          {waiting && (
+            <form onSubmit={(e) => { e.preventDefault(); withGoogle(waiting, password); }} className="space-y-5">
+              <p className="text-sm leading-relaxed">
+                You already have a WanderAI account with this email. Enter its password once to connect Google. After that, either way of signing in works.
+              </p>
+              <label className="block space-y-2">
+                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-gray-500">WanderAI password</span>
+                <input
+                  type="password" required autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3B34]/20 transition-all"
+                />
+              </label>
+              <button disabled={isLoading} className="w-full bg-[#1E3B34] hover:bg-[#152a25] text-white rounded-xl py-3.5 text-sm font-semibold disabled:opacity-70">
+                Connect Google and sign in
+              </button>
+              <button type="button" onClick={() => { setWaiting(null); setPassword(''); setFormError(''); }} className="w-full text-xs font-bold hover:underline">
+                Go back
+              </button>
+            </form>
+          )}
+
+          <div hidden={Boolean(waiting)}>
           <form onSubmit={onSubmit} className="space-y-5">
             <AnimatePresence mode="popLayout">
               {!isLogin && (
@@ -235,6 +276,8 @@ export default function Login() {
             </motion.button>
           </form>
 
+          <GoogleButton onCredential={withGoogle} />
+
           <div className="text-center mt-8 text-xs text-gray-500">
             {isLogin ? 'New to WanderAI? ' : 'Already have an account? '}
             <button
@@ -244,6 +287,7 @@ export default function Login() {
             >
               {isLogin ? 'Create an account' : 'Sign in'}
             </button>
+          </div>
           </div>
         </motion.div>
       </div>

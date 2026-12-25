@@ -2,6 +2,8 @@
 
 A travel recommender that ranks 1,260 hotels, activities and tour packages, understands requests in English, Hindi, Tamil and Malayalam, says why it suggested each one, and plans the trip day by day. All of its models run inside the app, with no calls to outside AI services.
 
+**[Try it live](https://wanderai-qpa5.onrender.com)** with no sign-up. The free server sleeps when unused, so the first visit can take a minute or more.
+
 ![Suggestions with a reason for each place](docs/suggestions.jpg)
 
 A three-day plan, fitted around opening hours, closed days, travel, lunch and the budget:
@@ -138,6 +140,12 @@ npm run dev
 ```
 
 Open http://localhost:5173 and choose **Try the demo, no sign-up**. Without the language model the app still works, using keywords and its word list.
+
+### Google sign-in (optional)
+
+Create a web client ID in the [Google Cloud console](https://console.cloud.google.com/auth/clients). Under **Authorized JavaScript origins** add `http://localhost`, `http://localhost:5173`, `http://localhost:8000` and the address of your live site. Then set `GOOGLE_CLIENT_ID` in `Backend/.env`, or in the host's environment settings. No client secret is needed, and without an ID the button stays hidden.
+
+The server checks Google's signature on every sign-in and stores the Google account's number, name and email address. If the email already has a password account, its password is asked for once before the two are connected.
 
 ## Put it online
 

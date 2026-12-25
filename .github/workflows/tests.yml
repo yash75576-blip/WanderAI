@@ -10,6 +10,13 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     defaults:
       run:
         working-directory: Backend
@@ -26,7 +33,27 @@ jobs:
           path: Backend/models
           key: search-model-${{ hashFiles('Backend/app/recommender/semantic.py') }}
       - run: python -c "from app.recommender.semantic import download_model; download_model()"
-      - run: alembic upgrade head
+      - name: Upgrade a PostgreSQL database that already has an account, then undo and redo it
+        env:
+          DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+        run: |
+          alembic upgrade head
+          python - <<'PY'
+          from app.core.database import SessionLocal
+          from app.models.user import User
+          with SessionLocal() as db:
+              db.add(User(name="Kept", email="kept@example.com", hashed_password="x"))
+              db.commit()
+          PY
+          alembic downgrade -1
+          alembic upgrade head
+          alembic check
+          python - <<'PY'
+          from app.core.database import SessionLocal
+          from app.models.user import User
+          with SessionLocal() as db:
+              assert db.query(User).one().email == "kept@example.com"
+          PY
       - run: python -m pytest
 
   frontend:

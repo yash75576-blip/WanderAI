@@ -155,6 +155,22 @@ export const AppProvider = ({ children }) => {
     }
   }, []);
 
+  const handleGoogle = useCallback(async (credential, password) => {
+    setError(null);
+    try {
+      const data = await api.signInWithGoogle(credential, password);
+      localStorage.setItem('accessToken', data.access_token);
+      const prefs = await api.getPreferences();
+      setProfile(buildProfile(data.user, prefs));
+      await refreshSavedPlaces();
+      return { success: true };
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      if (detail === 'password_required') return { success: false, needsPassword: true };
+      return { success: false, error: typeof detail === 'string' ? detail : 'Google sign-in failed. Please try again.' };
+    }
+  }, [refreshSavedPlaces]);
+
   const handleDemo = useCallback(async () => {
     setError(null);
     try {
@@ -310,6 +326,7 @@ export const AppProvider = ({ children }) => {
         searching,
         likedIds,
         handleDemo,
+        handleGoogle,
         handleLogin,
         handleRegister,
         handleLogout,

@@ -13,6 +13,14 @@ export const register = (name, email, password) =>
 export const login = (email, password) =>
   client.post('/auth/login', { email, password }).then((r) => r.data);
 
+/** The public Google client ID, or null when Google sign-in is not set up. */
+export const getGoogleClientId = () =>
+  client.get('/auth/google').then((r) => r.data.client_id);
+
+/** `password` is only needed once, to connect Google to an existing email account. */
+export const signInWithGoogle = (credential, password = null) =>
+  client.post('/auth/google', { credential, password }).then((r) => r.data);
+
 export const startDemo = () =>
   client.post('/auth/demo').then((r) => r.data);
 

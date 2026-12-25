@@ -14,6 +14,11 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class GoogleRequest(BaseModel):
+    credential: str = Field(min_length=1, max_length=4096)
+    password: str | None = Field(default=None, min_length=1, max_length=128)  # only to connect an existing account
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

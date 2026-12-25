@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    google_client_id: str = ""  # empty hides "Continue with Google"
     catalog_db_path: str | None = None
     # Folder with the built frontend. When it exists, the API serves the website too.
     frontend_dir: str = "../Frontend/dist"
