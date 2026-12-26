@@ -45,7 +45,7 @@ function Stop({ stop, onRemove }) {
       )}
       <li className="flex items-center gap-3 text-sm text-gray-500 py-2"><Car size={16} /> About {stop.travel_minutes} min</li>
       <li className="flex gap-4 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-        <div className="w-14 shrink-0 text-sm font-bold text-[#1E3B34]">
+        <div className="w-12 md:w-14 shrink-0 text-sm font-bold text-[#1E3B34]">
           {stop.start}<br /><span className="font-medium text-gray-400">{stop.end}</span>
         </div>
         <div className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ function Stop({ stop, onRemove }) {
             <p className="text-xs text-brand-700 mt-1">{place.matchReasons.map((r) => r.text).join(' · ')}</p>
           )}
         </div>
-        <button onClick={() => onRemove(place.id)} aria-label={`Replace ${place.name}`} title="Replace this" className="self-start p-1 text-gray-400 hover:text-red-600">
+        <button onClick={() => onRemove(place.id)} aria-label={`Replace ${place.name}`} title="Replace this" className="self-start -mt-2 -mr-2 p-2.5 text-gray-400 hover:text-red-600">
           <X size={18} />
         </button>
       </li>
@@ -160,7 +160,7 @@ export default function TripPlanner() {
         </div>
         <div className="flex flex-wrap gap-2 mt-4">
           {EXAMPLES.map((text) => (
-            <button key={text} type="button" disabled={state.busy} onClick={() => read(text)} className="text-xs text-white/90 border border-white/25 rounded-full px-3 py-1.5 text-left hover:bg-white/10">
+            <button key={text} type="button" disabled={state.busy} onClick={() => read(text)} className="text-xs text-white/90 border border-white/25 rounded-full px-4 py-2.5 text-left hover:bg-white/10">
               {text}
             </button>
           ))}
@@ -173,57 +173,57 @@ export default function TripPlanner() {
       )}
       <p className="text-gray-500 text-sm mb-3">Check or change the details here:</p>
 
-      <form onSubmit={submit} className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-        <label className="text-sm font-semibold text-gray-500 space-y-2" htmlFor="trip-city">
+      <form onSubmit={submit} className="bg-white border border-gray-100 rounded-3xl p-5 md:p-6 shadow-sm grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0 col-span-2 sm:col-span-1" htmlFor="trip-city">
           <span>City</span>
           <CitySelect id="trip-city" empty={!trip.city_id && "Choose a city"} cities={cities} value={trip.city_id} onChange={(city_id) => setTrip({ ...trip, city_id, budget: '' })} />
         </label>
-        <label className="text-sm font-semibold text-gray-500 space-y-2">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0 col-span-2 sm:col-span-1">
           <span>First day</span>
           <input type="date" required value={trip.start_date} onChange={change('start_date')} className={field} />
         </label>
-        <label className="text-sm font-semibold text-gray-500 space-y-2">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0">
           <span>Days</span>
           <select value={trip.days} onChange={change('days')} className={field}>
             {[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold text-gray-500 space-y-2">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0 col-span-2 sm:col-span-1 order-1 sm:order-none">
           <span>Pace</span>
           <select value={trip.pace} onChange={change('pace')} className={field}>
             {PACES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold text-gray-500 space-y-2">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0">
           <span>Travellers</span>
           <input type="number" min="1" max="10" required value={trip.travellers} onChange={change('travellers')} className={field} />
         </label>
-        <label className="text-sm font-semibold text-gray-500 space-y-2">
+        <label className="text-sm font-semibold text-gray-500 space-y-2 min-w-0 col-span-2 sm:col-span-1 order-1 sm:order-none">
           <span>Budget for the whole trip ({currency})</span>
           <input type="number" min="1" value={trip.budget} onChange={change('budget')} placeholder="No limit" className={field} />
         </label>
-        <div className="sm:col-span-2 lg:col-span-3"><GroupEditor people={people} onChange={setPeople} /></div>
+        <div className="col-span-2 lg:col-span-3 order-2 sm:order-none"><GroupEditor people={people} onChange={setPeople} /></div>
         {trip.themes.length + trip.avoid.length > 0 && (
-          <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2">
+          <div className="col-span-2 lg:col-span-3 order-2 sm:order-none flex flex-wrap gap-2">
             {[['themes', 'More'], ['avoid', 'No']].flatMap(([list, word]) => trip[list].map((theme) => (
               <button
                 key={list + theme} type="button" onClick={() => drop(list, theme)} aria-label={`Remove: ${word} ${THEME_NAMES[theme] ?? theme}`}
-                className={`flex items-center gap-1.5 text-xs font-semibold rounded-full px-3 py-1.5 ${list === 'avoid' ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700'}`}
+                className={`flex items-center gap-1.5 text-xs font-semibold rounded-full px-4 py-2.5 ${list === 'avoid' ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700'}`}
               >
                 {word} {THEME_NAMES[theme] ?? theme} <X size={12} />
               </button>
             )))}
           </div>
         )}
-        <button disabled={state.busy || !trip.city_id} className="sm:col-span-2 lg:col-span-3 bg-[#1E3B34] hover:bg-[#152a25] disabled:opacity-60 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+        <button disabled={state.busy || !trip.city_id} className="col-span-2 lg:col-span-3 order-2 sm:order-none bg-[#1E3B34] hover:bg-[#152a25] disabled:opacity-60 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
           {state.busy && <Loader2 size={18} className="animate-spin" />} {state.busy ? 'Planning…' : 'Plan my trip'}
         </button>
-        {state.error && <p role="alert" className="sm:col-span-2 lg:col-span-3 text-sm text-red-700">{state.error}</p>}
+        {state.error && <p role="alert" className="col-span-2 lg:col-span-3 order-2 sm:order-none text-sm text-red-700">{state.error}</p>}
       </form>
 
       {plan && (
         <section aria-label="Your trip">
-          <div className="relative rounded-3xl overflow-hidden h-56 mb-6">
+          <div className="relative rounded-3xl overflow-hidden h-64 md:h-56 mb-6">
             <PlaceArt city={plan.city.name} className="w-full h-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
             <div className="absolute bottom-5 left-6 right-6 text-white">
@@ -245,8 +245,8 @@ export default function TripPlanner() {
                   {plan.hotel.tags.join(' · ')} · {formatPrice(plan.hotel.cost, plan.currency)} a night × {plan.nights}{' '}
                   {plan.nights === 1 ? 'night' : 'nights'} × {plan.rooms} {plan.rooms === 1 ? 'room' : 'rooms'}
                 </p>
-                <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-semibold text-[#1E3B34]">What guests say</summary>
+                <details className="mt-1">
+                  <summary className="cursor-pointer py-2 text-sm font-semibold text-[#1E3B34]">What guests say</summary>
                   <div className="mt-4"><ReviewInsights key={plan.hotel.id} hotelId={plan.hotel.id} /></div>
                 </details>
               </div>

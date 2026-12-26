@@ -25,7 +25,7 @@ export default function SearchBar({ initialQuery = '' }) {
   };
 
   return (
-    <div className="w-full max-w-3xl flex flex-col gap-6">
+    <div className="w-full max-w-3xl flex flex-col gap-4 md:gap-6">
       
       {/* Search Input */}
       <form onSubmit={handleSubmit} className="relative flex items-center">
@@ -40,21 +40,21 @@ export default function SearchBar({ initialQuery = '' }) {
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.92 }}
           type="submit"
-          className="absolute right-2 p-2.5 bg-[#E99665] hover:bg-[#d68555] text-white rounded-full transition-all shadow-md"
+          aria-label="Search" className="absolute right-2 p-2.5 bg-[#E99665] hover:bg-[#d68555] text-white rounded-full transition-all shadow-md"
         >
           <Send size={16} strokeWidth={2.5} />
         </motion.button>
       </form>
 
       {/* Suggestion Tags */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         {suggestions.map((suggestion, idx) => (
           <motion.button
             key={idx}
             whileHover={{ scale: 1.04, backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
             whileTap={{ scale: 0.96 }}
             onClick={() => handleSuggestionClick(suggestion)}
-            className="bg-transparent border border-white/20 text-white/80 hover:text-white px-4 py-2 rounded-full text-[11px] font-medium transition-all"
+            className="bg-transparent border border-white/20 text-white/80 hover:text-white px-4 py-2.5 rounded-full text-xs font-medium text-left transition-all"
           >
             {suggestion}
           </motion.button>

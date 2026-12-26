@@ -41,7 +41,7 @@ export default function Home() {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="flex flex-col gap-16 pb-12"
+      className="flex flex-col gap-10 md:gap-16 md:pb-12"
     >
       
       {/* Hero Banner Section */}
@@ -49,7 +49,7 @@ export default function Home() {
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
-        className="bg-[#1E3B34] rounded-[32px] p-12 relative overflow-hidden shadow-xl"
+        className="bg-[#1E3B34] rounded-[24px] md:rounded-[32px] p-6 py-8 md:p-12 relative overflow-hidden shadow-xl"
       >
         {/* Subtle Background Circles */}
         <motion.div 
@@ -68,12 +68,12 @@ export default function Home() {
             {greeting}, {greetingName}
           </div>
           
-          <h1 className="text-5xl font-serif text-white tracking-tight leading-tight mb-6">
+          <h1 className="text-4xl md:text-5xl font-serif text-white tracking-tight leading-tight mb-4 md:mb-6">
             What are you<br />
             <span className="text-[#E99665] italic">curious about?</span>
           </h1>
           
-          <p className="text-white/70 text-sm leading-relaxed mb-10 max-w-md">
+          <p className="text-white/70 text-sm leading-relaxed mb-6 md:mb-10 max-w-md">
             Tell me the feeling, the place, or the tiny idea you can't shake. We'll take it from there.
           </p>
           
@@ -83,12 +83,12 @@ export default function Home() {
 
       {/* Results Section */}
       <section>
-        <div className="flex justify-between items-end mb-8">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 mb-6 md:mb-8">
           <div>
             <div className="text-[#E99665] text-[10px] font-bold tracking-[0.2em] mb-3 uppercase">
               {searchQuery ? 'Your search' : 'Picked for you'}
             </div>
-            <h2 className="text-3xl font-serif text-[#1E3B34] tracking-tight mb-2">
+            <h2 className="text-2xl md:text-3xl font-serif text-[#1E3B34] tracking-tight mb-2 break-words">
               {searchQuery ? `“${searchQuery}”` : 'Places to begin'}
             </h2>
             <p className="text-gray-500 text-sm">
@@ -101,7 +101,7 @@ export default function Home() {
           {searchQuery && <motion.button
             onClick={() => performSearch('Discover')}
             whileHover={{ x: 4 }}
-            className="hidden sm:flex items-center gap-2 text-sm font-semibold text-[#1E3B34] hover:opacity-70 transition-opacity"
+            className="flex items-center gap-2 py-2 text-sm font-semibold text-[#1E3B34] hover:opacity-70 transition-opacity"
           >
             Back to my suggestions <ArrowRight size={16} />
           </motion.button>}

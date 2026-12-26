@@ -35,3 +35,24 @@
     transform: translateY(-8px);
   }
 }
+
+/* Our own arrow, because the browser's sits right on the edge. */
+select:not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%231E3B34' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.1rem;
+  padding-right: 2.6rem;
+}
+
+@media (max-width: 767px) {
+  /* iPhones zoom the whole page in when a field's text is smaller than this. */
+  input:not([type='range']),
+  select:not([multiple]) {
+    font-size: 16px;
+  }
+  .text-\[10px\] {
+    font-size: 11px;
+  }
+}

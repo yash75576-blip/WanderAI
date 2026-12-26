@@ -124,9 +124,9 @@ export default function Login({ signUp = false }) {
       </div>
 
       {/* Right Column - Cream */}
-      <div className="w-full lg:w-1/2 bg-[#FDFBF7] flex flex-col p-8 md:p-16 relative">
+      <div className="w-full lg:w-1/2 bg-[#FDFBF7] flex flex-col px-6 py-6 sm:p-8 md:p-16 relative">
 
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#1E3B34] transition-colors w-fit mb-16 lg:mb-24">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#1E3B34] transition-colors w-fit py-2 mb-8 md:mb-16 lg:mb-24">
           <ArrowLeft size={16} /> Back to WanderAI
         </Link>
 
@@ -136,11 +136,11 @@ export default function Login({ signUp = false }) {
           transition={{ duration: 0.5 }}
           className="max-w-[440px] w-full mx-auto flex-1 flex flex-col justify-center"
         >
-          <div className="mb-10">
+          <div className="mb-8 md:mb-10">
             <div className="text-[#E99665] text-[10px] font-bold tracking-[0.2em] mb-4 uppercase">
               {isLogin ? 'Sign in' : 'Sign up'}
             </div>
-            <h2 className="text-4xl md:text-[2.75rem] font-serif text-[#1E3B34] tracking-tight leading-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-serif text-[#1E3B34] tracking-tight leading-tight mb-4">
               {isLogin ? 'Good to see you again.' : "Let's find your kind of place."}
             </h2>
             <p className="text-gray-500 text-sm leading-relaxed">
@@ -277,7 +277,7 @@ export default function Login({ signUp = false }) {
 
           <div className="text-center mt-8 text-xs text-gray-500">
             {isLogin ? 'New to WanderAI? ' : 'Already have an account? '}
-            <Link to={isLogin ? '/signup' : '/login'} state={{ email }} className="font-bold text-[#1E3B34] hover:underline">
+            <Link to={isLogin ? '/signup' : '/login'} state={{ email }} className="inline-block py-2 font-bold text-[#1E3B34] hover:underline">
               {isLogin ? 'Create an account' : 'Sign in'}
             </Link>
           </div>

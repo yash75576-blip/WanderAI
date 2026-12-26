@@ -19,7 +19,7 @@ export default function ItemDetailModal({ item, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-md"
         >
           <motion.div 
             initial={{ opacity: 0, scale: 0.92, y: 20 }}
@@ -27,20 +27,19 @@ export default function ItemDetailModal({ item, onClose }) {
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl flex flex-col md:flex-row"
+            className="bg-white w-full max-w-4xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] overflow-y-auto overscroll-contain rounded-3xl shadow-2xl flex flex-col md:flex-row"
           >
-            {/* Left: Image & Quick Actions */}
-            <div className="w-full md:w-5/12 relative aspect-square md:aspect-auto">
-              <PlaceArt city={item.city} category={item.category} iconSize={96} className="w-full h-full min-h-[240px] md:absolute md:inset-0" />
-              <PhotoLabel city={item.city} credit className="absolute top-4 right-4 left-16 md:left-4 text-right md:text-left" />
-              <motion.button 
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={onClose}
-                className="absolute top-4 left-4 p-2 bg-white/80 hover:bg-white backdrop-blur-md rounded-full shadow-md text-gray-800 transition-colors md:hidden"
-              >
+            {/* On phones the close button stays in view while the details scroll. */}
+            <div className="md:hidden sticky top-0 z-20 h-0">
+              <button onClick={onClose} aria-label="Close" className="absolute top-3 right-3 p-2.5 bg-white/95 rounded-full shadow-md text-gray-800">
                 <X size={20} />
-              </motion.button>
+              </button>
+            </div>
+
+            {/* Left: Image & Quick Actions */}
+            <div className="w-full md:w-5/12 relative aspect-[4/3] shrink-0 md:shrink md:aspect-auto">
+              <PlaceArt city={item.city} category={item.category} iconSize={96} className="w-full h-full min-h-[240px] md:absolute md:inset-0" />
+              <PhotoLabel city={item.city} credit className="absolute top-4 left-4 right-16 md:right-4 text-left" />
               <div className="absolute bottom-4 left-4 right-4 flex gap-3">
                 <motion.button 
                   whileHover={{ scale: 1.03 }}
@@ -62,12 +61,12 @@ export default function ItemDetailModal({ item, onClose }) {
             </div>
 
             {/* Right: Details */}
-            <div className="w-full md:w-7/12 p-6 md:p-8 flex flex-col relative">
+            <div className="w-full md:w-7/12 p-5 md:p-8 flex flex-col relative">
               <motion.button 
                 whileHover={{ scale: 1.1, rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
-                className="hidden md:flex absolute top-6 right-6 p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600 transition-colors"
+                aria-label="Close" className="hidden md:flex absolute top-6 right-6 p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600 transition-colors"
               >
                 <X size={20} />
               </motion.button>
@@ -84,7 +83,7 @@ export default function ItemDetailModal({ item, onClose }) {
                 )}
               </div>
 
-              <h2 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-tight">
                 {item.title}
               </h2>
               
@@ -93,7 +92,7 @@ export default function ItemDetailModal({ item, onClose }) {
                 <span>{item.location}</span>
               </div>
 
-              <p className="text-gray-600 text-lg mb-8 leading-relaxed">
+              <p className="text-gray-600 text-base md:text-lg mb-6 md:mb-8 leading-relaxed">
                 {item.description}
               </p>
 
@@ -130,7 +129,7 @@ export default function ItemDetailModal({ item, onClose }) {
                   href={`https://www.openstreetmap.org/?mlat=${item.latitude}&mlon=${item.longitude}#map=15/${item.latitude}/${item.longitude}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-brand-500/30 transition-colors"
+                  className="bg-brand-600 hover:bg-brand-700 text-white px-5 py-3 md:px-6 md:py-4 rounded-2xl font-bold md:text-lg shadow-lg shadow-brand-500/30 transition-colors"
                 >
                   View on map
                 </a>

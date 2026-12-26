@@ -5,9 +5,9 @@ const ISSUES = 'https://github.com/yash75576-blip/WanderAI/issues';
 
 function Page({ title, intro, children }) {
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#1E3B34] px-6 py-12 md:py-20">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#1E3B34] px-5 sm:px-6 py-6 md:py-20">
       <main className="max-w-2xl mx-auto">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#1E3B34] mb-12">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#1E3B34] py-2 mb-8 md:mb-12">
           <ArrowLeft size={16} /> Back to WanderAI
         </Link>
         <h1 className="text-4xl md:text-5xl font-serif tracking-tight mb-3">{title}</h1>

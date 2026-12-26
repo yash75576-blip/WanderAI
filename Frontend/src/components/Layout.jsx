@@ -16,9 +16,9 @@ export default function Layout() {
 
   const navItems = [
     { path: '/explore', icon: Home, label: 'Discover' },
-    { path: '/plan', icon: CalendarDays, label: 'Plan a trip' },
-    { path: '/profile', icon: Bookmark, label: 'Saved places' },
-    { path: '/how-it-works', icon: Lightbulb, label: 'How it works' },
+    { path: '/plan', icon: CalendarDays, label: 'Plan a trip', short: 'Plan' },
+    { path: '/profile', icon: Bookmark, label: 'Saved places', short: 'Saved' },
+    { path: '/how-it-works', icon: Lightbulb, label: 'How it works', short: 'About' },
     { path: '/evaluate', icon: BarChart3, label: 'Results' }
   ];
 
@@ -123,20 +123,31 @@ export default function Layout() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 md:ml-[280px] flex flex-col min-h-screen">
         
-        {/* Phone navigation */}
-        <nav className="md:hidden sticky top-0 z-40 bg-[#1E3B34] text-white flex items-center justify-around py-3">
-          {navItems.map(({ path, icon: Icon, label }) => (
-            <Link key={path} to={path} className={`flex flex-col items-center gap-1 text-[10px] ${location.pathname === path ? 'text-[#E99665]' : ''}`}>
-              <Icon size={18} /> {label}
-            </Link>
-          ))}
-          <button onClick={handleSignOut} className="flex flex-col items-center gap-1 text-[10px]">
+        {/* Phone top bar */}
+        <div className="md:hidden sticky top-0 z-30 bg-[#FDFBF7]/95 backdrop-blur border-b border-gray-200/60 px-5 h-14 flex items-center justify-between">
+          <Link to="/explore" className="flex items-center gap-2 py-2">
+            <span className="bg-[#E99665] text-[#1E3B34] p-1.5 rounded-lg"><Compass size={18} strokeWidth={2.5} /></span>
+            <span className="font-medium text-lg tracking-tight">wanderai</span>
+          </Link>
+          <button onClick={handleSignOut} className="flex items-center gap-2 text-sm font-semibold text-gray-600 py-2.5 pl-3">
             <LogOut size={18} /> Sign out
           </button>
+        </div>
+
+        {/* Phone navigation, within reach of the thumb */}
+        <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#1E3B34] text-white/80 grid grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)]">
+          {navItems.map(({ path, icon: Icon, label, short }) => (
+            <Link
+              key={path} to={path} aria-current={location.pathname === path ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-1 h-16 text-xs font-medium ${location.pathname === path ? 'text-[#E99665]' : ''}`}
+            >
+              <Icon size={22} /> {short ?? label}
+            </Link>
+          ))}
         </nav>
 
         {/* Top Header */}
-        <header className="h-24 px-5 md:px-10 flex items-center justify-between border-b border-gray-200/50">
+        <header className="hidden md:flex h-24 px-10 items-center justify-between border-b border-gray-200/50">
           <div className="text-gray-500 text-sm font-medium">
             {currentDate}
           </div>
@@ -156,7 +167,7 @@ export default function Layout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 px-5 md:px-10 py-8">
+        <main className="flex-1 px-4 sm:px-5 md:px-10 pt-6 md:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

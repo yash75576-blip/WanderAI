@@ -59,16 +59,16 @@ export default function TripMap({ plan }) {
   const tab = (value, label, colour) => (
     <button
       key={label} type="button" aria-pressed={only === value} onClick={() => { setOnly(value); setPicked(null); }}
-      className={`flex items-center gap-1.5 text-xs font-semibold rounded-full px-3 py-1.5 border ${only === value ? 'bg-[#1E3B34] text-white border-[#1E3B34]' : 'bg-white text-gray-600 border-gray-200'}`}
+      className={`flex items-center gap-1.5 text-xs font-semibold rounded-full px-3.5 py-2.5 md:px-3 md:py-1.5 border ${only === value ? 'bg-[#1E3B34] text-white border-[#1E3B34]' : 'bg-white text-gray-600 border-gray-200'}`}
     >
       {colour && <span className="w-2.5 h-2.5 rounded-full" style={{ background: colour }} />}{label}
     </button>
   );
 
   return (
-    <section aria-label="Trip map" className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm mb-8">
+    <section aria-label="Trip map" className="bg-white border border-gray-100 rounded-2xl p-4 md:p-5 shadow-sm mb-8">
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <h3 className="font-serif text-xl text-[#1E3B34] mr-3">Map</h3>
+        <h3 className="font-serif text-xl text-[#1E3B34] w-full sm:w-auto sm:mr-3">Map</h3>
         {tab(null, 'All days')}
         {plan.days.map((day, d) => day.stops.length > 0 && tab(d, `Day ${d + 1}`, COLOURS[d]))}
       </div>

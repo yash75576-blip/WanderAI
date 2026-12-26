@@ -4,15 +4,15 @@ import { BarChart3, Loader2 } from 'lucide-react';
 
 function BarList({ title, note, rows, field, percent = false, max = 1 }) {
   return (
-    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
+    <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
       <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-        <BarChart3 className="text-gray-400" /> {title}
+        <BarChart3 className="text-gray-400 shrink-0" /> {title}
       </h2>
       <p className="text-sm text-gray-500 mb-6">{note}</p>
       <div className="space-y-6">
         {rows.map((row) => (
           <div key={row.model}>
-            <div className="flex justify-between items-end mb-2">
+            <div className="flex justify-between items-end gap-4 mb-2">
               <span className="font-semibold text-gray-700">{row.model}</span>
               <span className="font-bold text-gray-900 text-lg">
                 {percent ? `${(row[field] * 100).toFixed(1)}%` : row[field].toFixed(max === 1 ? 2 : 1)}

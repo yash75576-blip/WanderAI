@@ -54,11 +54,11 @@ export default function ProfilePanel() {
       <div className="flex items-center gap-4 mb-8">
         <motion.div
           whileHover={{ scale: 1.08, rotate: 5 }}
-          className="w-16 h-16 bg-[#E99665]/20 text-[#E99665] rounded-full flex items-center justify-center shadow-sm"
+          className="w-14 h-14 md:w-16 md:h-16 shrink-0 bg-[#E99665]/20 text-[#E99665] rounded-full flex items-center justify-center shadow-sm"
         >
           <User size={32} />
         </motion.div>
-        <div>
+        <div className="min-w-0 flex-1">
           {editingName ? (
             <div className="flex items-center gap-2">
               <input
@@ -66,33 +66,33 @@ export default function ProfilePanel() {
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') cancelEdit(); }}
-                className="text-2xl font-bold text-gray-900 border-b-2 border-[#1E3B34] outline-none bg-transparent"
+                className="min-w-0 flex-1 text-2xl font-bold text-gray-900 border-b-2 border-[#1E3B34] outline-none bg-transparent"
               />
-              <button onClick={saveName} className="text-green-600 hover:text-green-700"><Check size={20} /></button>
-              <button onClick={cancelEdit} className="text-gray-400 hover:text-gray-600"><X size={20} /></button>
+              <button onClick={saveName} aria-label="Save name" className="p-2.5 text-green-600 hover:text-green-700"><Check size={20} /></button>
+              <button onClick={cancelEdit} aria-label="Cancel" className="p-2.5 text-gray-400 hover:text-gray-600"><X size={20} /></button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold text-gray-900">{profile.name}</h1>
-              <button onClick={startEditName} className="text-gray-400 hover:text-[#1E3B34] transition-colors">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 break-words min-w-0">{profile.name}</h1>
+              <button onClick={startEditName} aria-label="Change your name" className="p-2.5 text-gray-400 hover:text-[#1E3B34] transition-colors">
                 <Edit2 size={16} />
               </button>
             </div>
           )}
-          <p className="text-gray-500 text-sm">{profile.email}</p>
+          <p className="text-gray-500 text-sm truncate">{profile.email}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
         {/* Preferences */}
         <motion.div
           whileHover={{ y: -4 }}
           transition={{ duration: 0.3 }}
           className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-gray-100"
         >
-          <div className="flex items-center gap-2 mb-6 text-xl font-bold text-gray-900">
+          <div className="flex items-center gap-2 mb-6 text-lg md:text-xl font-bold text-gray-900">
             <Settings className="text-[#E99665]" /> Current Preferences
-            <button onClick={() => setEditingPrefs(true)} className="ml-auto text-sm font-semibold text-[#1E3B34] underline underline-offset-4">
+            <button onClick={() => setEditingPrefs(true)} className="ml-auto py-2 text-sm font-semibold text-[#1E3B34] underline underline-offset-4">
               Change
             </button>
           </div>
@@ -146,7 +146,7 @@ export default function ProfilePanel() {
           transition={{ duration: 0.3 }}
           className="bg-white p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-gray-100"
         >
-          <div className="flex items-center gap-2 mb-6 text-xl font-bold text-gray-900">
+          <div className="flex items-center gap-2 mb-6 text-lg md:text-xl font-bold text-gray-900">
             <Bookmark className="text-[#E99665]" /> Saved Places
           </div>
 

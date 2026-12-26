@@ -58,11 +58,11 @@ export default function OnboardingFlow({ initial, onClose }) {
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-        className="bg-white max-w-[540px] w-full rounded-[24px] shadow-2xl overflow-hidden flex flex-col min-h-[460px]"
+        className="bg-white max-w-[540px] w-full rounded-[24px] shadow-2xl overflow-x-hidden overflow-y-auto max-h-[calc(100dvh-2rem)] flex flex-col md:min-h-[460px]"
       >
         
         {/* Header - Dark Green to match Home */}
-        <div className="bg-[#1E3B34] pt-10 pb-8 px-8 text-white text-center relative overflow-hidden">
+        <div className="bg-[#1E3B34] pt-7 pb-6 px-6 md:pt-10 md:pb-8 md:px-8 text-white text-center relative overflow-hidden shrink-0">
           {onClose && (
             <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 z-20 p-2 text-white/70 hover:text-white">
               <X size={20} />
@@ -81,7 +81,7 @@ export default function OnboardingFlow({ initial, onClose }) {
         </div>
 
         {/* Content Body */}
-        <div className="p-8 flex-1 flex flex-col justify-center overflow-hidden">
+        <div className="p-6 md:p-8 flex-1 flex flex-col justify-center">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div
@@ -198,7 +198,7 @@ export default function OnboardingFlow({ initial, onClose }) {
                 <h3 className="text-[17px] font-bold text-[#1E3B34] mb-6 flex items-center gap-2.5 tracking-tight">
                   <Compass className="text-[#1E3B34]" size={20} /> Any preferred regions?
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 md:gap-4">
                   {REGIONS.map(reg => (
                     <motion.button
                       key={reg}
@@ -221,7 +221,7 @@ export default function OnboardingFlow({ initial, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-100 flex justify-between items-center bg-white">
+        <div className="p-5 md:p-6 border-t border-gray-100 flex shrink-0 sticky bottom-0 justify-between items-center bg-white">
           <div className="flex gap-2 items-center pl-2">
             {[1, 2, 3, 4].map(i => (
               <motion.div 

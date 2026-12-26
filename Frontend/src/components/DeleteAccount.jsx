@@ -22,13 +22,13 @@ export default function DeleteAccount() {
 
   if (!asking) {
     return (
-      <button onClick={() => setAsking(true)} className="mt-10 text-sm text-red-700 underline underline-offset-4">
+      <button onClick={() => setAsking(true)} className="mt-8 py-2.5 text-sm text-red-700 underline underline-offset-4">
         Delete my account
       </button>
     );
   }
   return (
-    <div role="alertdialog" aria-labelledby="delete-title" className="mt-10 bg-white border border-red-200 rounded-2xl p-6">
+    <div role="alertdialog" aria-labelledby="delete-title" className="mt-8 bg-white border border-red-200 rounded-2xl p-6">
       <p id="delete-title" className="font-bold text-gray-900 mb-1">Delete your account for good?</p>
       <p className="text-sm text-gray-600 mb-4">This removes your account, preferences, history and saved places. It cannot be undone.</p>
       {error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}

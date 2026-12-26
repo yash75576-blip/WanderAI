@@ -68,7 +68,7 @@ export default function RecommendationCard({ item, onClick }) {
             whileTap={{ scale: 0.9 }}
             onClick={onSave}
             aria-label={saved ? 'Remove from saved places' : 'Save this place'}
-            className={`p-2 rounded-full backdrop-blur-md shadow-sm transition-colors ${saved ? 'bg-brand-500 text-white' : 'bg-white/90 text-gray-600 hover:text-brand-600'}`}
+            className={`p-2.5 rounded-full backdrop-blur-md shadow-sm transition-colors ${saved ? 'bg-brand-500 text-white' : 'bg-white/90 text-gray-600 hover:text-brand-600'}`}
           >
             <Bookmark size={18} className={saved ? 'fill-current' : ''} />
           </motion.button>

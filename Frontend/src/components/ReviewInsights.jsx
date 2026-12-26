@@ -10,8 +10,8 @@ function Side({ title, icon: Icon, colour, topics, total }) {
       <h4 className={`flex items-center gap-2 font-bold text-sm mb-2 ${colour}`}><Icon size={16} /> {title}</h4>
       {topics.length === 0 && <p className="text-sm text-gray-500">Nothing stood out.</p>}
       {topics.map(({ topic, reviews, quotes }) => (
-        <details key={topic} className="border-b border-gray-100 py-2 text-sm">
-          <summary className="cursor-pointer text-gray-800">
+        <details key={topic} className="border-b border-gray-100 py-0.5 md:py-0 text-sm">
+          <summary className="cursor-pointer py-2 text-gray-800">
             <span className="font-semibold">{topic}</span>{' '}
             <span className="text-gray-500">{reviews} of {total} reviews</span>
           </summary>
