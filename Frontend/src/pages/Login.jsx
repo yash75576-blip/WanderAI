@@ -282,6 +282,9 @@ export default function Login({ signUp = false }) {
             </Link>
           </div>
           </div>
+          <p className="text-center mt-6 text-xs text-gray-500">
+            By continuing you agree to the <Link to="/terms" className="underline">terms</Link> and <Link to="/privacy" className="underline">privacy policy</Link>.
+          </p>
         </motion.div>
       </div>
     </div>

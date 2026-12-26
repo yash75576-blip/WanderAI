@@ -32,6 +32,9 @@ export const getMe = () =>
 export const updateMe = (name) =>
   client.put('/users/me', { name }).then((r) => r.data);
 
+/** Deletes the account and everything stored with it. */
+export const deleteMe = () => client.delete('/users/me');
+
 // ─── Preferences ─────────────────────────────────────────────────────────────
 
 export const getPreferences = () =>

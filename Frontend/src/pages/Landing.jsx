@@ -268,6 +268,8 @@ export default function Landing() {
           </div>
           <div className="text-[#1E3B34]/60 text-xs font-medium">
             © 2026 WanderAI · Travel at your own pace.
+            <Link to="/privacy" className="ml-4 underline underline-offset-4">Privacy policy</Link>
+            <Link to="/terms" className="ml-4 underline underline-offset-4">Terms</Link>
           </div>
         </div>
       </footer>

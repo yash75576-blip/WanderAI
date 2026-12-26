@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { User, Settings, Bookmark, Loader2, Edit2, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import DeleteAccount from '../components/DeleteAccount';
 import PlaceArt from '../components/PlaceArt';
 import OnboardingFlow from '../components/OnboardingFlow';
 import { getCities } from '../api/wanderai';
@@ -182,6 +183,7 @@ export default function ProfilePanel() {
           )}
         </motion.div>
       </div>
+      <DeleteAccount />
       {editingPrefs && <OnboardingFlow initial={prefs} onClose={() => setEditingPrefs(false)} />}
     </motion.div>
   );

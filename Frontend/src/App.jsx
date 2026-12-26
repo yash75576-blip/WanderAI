@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import ProfilePanel from './pages/ProfilePanel';
 import EvaluationDashboard from './pages/EvaluationDashboard';
 import Login from './pages/Login';
+import { Privacy, Terms } from './pages/Legal';
 import TripPlanner from './pages/TripPlanner';
 import HowItWorks from './pages/HowItWorks';
 
@@ -24,6 +25,8 @@ function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login key="login" />} />
       <Route path="/signup" element={<Login key="signup" signUp />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="/" element={<AuthWrapper><Layout /></AuthWrapper>}>
         <Route path="explore" element={<Home />} />
         <Route path="profile" element={<ProfilePanel />} />

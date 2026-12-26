@@ -135,3 +135,24 @@ def test_evaluation_report(client, auth_headers):
     assert client.get("/api/evaluation").status_code in (401, 403)
     report = client.get("/api/evaluation", headers=auth_headers).json()
     assert report["search"]["queries"] == 120
+
+
+def test_deleting_an_account_removes_everything_and_nobody_else(client):
+    from app.core.database import get_db
+    from app.main import app
+    from app.models import Interaction, Preference, SavedPlace, User
+
+    tokens = [client.post("/api/auth/demo").json()["access_token"] for _ in range(2)]
+    gone, kept = ({"Authorization": f"Bearer {t}"} for t in tokens)
+    place = client.post("/api/recommendations", json={}, headers=gone).json()["recommendations"][0]["id"]
+    for who in (gone, kept):
+        assert client.post("/api/saved-places", json={"place_id": place}, headers=who).status_code == 201
+
+    assert client.delete("/api/users/me").status_code == 401
+    assert client.delete("/api/users/me", headers=gone).status_code == 204
+    assert client.get("/api/users/me", headers=gone).status_code == 401
+    assert client.get("/api/users/me", headers=kept).status_code == 200
+    db = next(app.dependency_overrides[get_db]())
+    left = db.query(User).one().id
+    for table in (Interaction, Preference, SavedPlace):
+        assert {row.user_id for row in db.query(table)} == {left}
