@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Compass, ArrowLeft, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import GoogleButton from '../components/GoogleButton';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Login() {
-  const { handleLogin, handleRegister, handleGoogle } = useAppContext();
+/** The sign-in page, or the sign-up page with `signUp`. */
+export default function Login({ signUp = false }) {
+  const { profile, handleLogin, handleRegister, handleGoogle } = useAppContext();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [isLogin, setIsLogin] = useState(false);
+  const isLogin = !signUp;
   const [isLoading, setIsLoading] = useState(false);
   const [formError, setFormError] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(location.state?.email ?? '');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -73,12 +75,7 @@ export default function Login() {
     }
   };
 
-  const switchMode = () => {
-    setIsLogin(!isLogin);
-    setFormError('');
-    setPassword('');
-    setConfirmPassword('');
-  };
+  if (profile) return <Navigate to="/explore" replace />;
 
   return (
     <div className="min-h-screen flex text-[#1E3B34] font-sans selection:bg-[#E99665] selection:text-white overflow-hidden">
@@ -141,7 +138,7 @@ export default function Login() {
         >
           <div className="mb-10">
             <div className="text-[#E99665] text-[10px] font-bold tracking-[0.2em] mb-4 uppercase">
-              {isLogin ? 'Your travel notebook awaits' : 'A more personal way to travel'}
+              {isLogin ? 'Sign in' : 'Sign up'}
             </div>
             <h2 className="text-4xl md:text-[2.75rem] font-serif text-[#1E3B34] tracking-tight leading-tight mb-4">
               {isLogin ? 'Good to see you again.' : "Let's find your kind of place."}
@@ -280,13 +277,9 @@ export default function Login() {
 
           <div className="text-center mt-8 text-xs text-gray-500">
             {isLogin ? 'New to WanderAI? ' : 'Already have an account? '}
-            <button
-              type="button"
-              onClick={switchMode}
-              className="font-bold text-[#1E3B34] hover:underline"
-            >
+            <Link to={isLogin ? '/signup' : '/login'} state={{ email }} className="font-bold text-[#1E3B34] hover:underline">
               {isLogin ? 'Create an account' : 'Sign in'}
-            </button>
+            </Link>
           </div>
           </div>
         </motion.div>

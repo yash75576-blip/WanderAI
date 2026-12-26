@@ -23,7 +23,7 @@ client.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('accessToken');
       // Only redirect if not already on auth pages to avoid loops
-      if (!window.location.pathname.includes('/login')) {
+      if (!['/login', '/signup'].includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }

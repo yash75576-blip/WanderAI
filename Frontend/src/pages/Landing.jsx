@@ -7,7 +7,8 @@ import { PhotoLabel } from '../components/PlaceArt';
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { handleDemo } = useAppContext();
+  const { handleDemo, profile } = useAppContext();
+  const begin = () => navigate(profile ? '/explore' : '/signup');
   const [demo, setDemo] = useState({ starting: false, error: '' });
 
   const openDemo = async () => {
@@ -65,7 +66,7 @@ export default function Landing() {
           <motion.button 
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
-            onClick={() => navigate('/explore')}
+            onClick={begin}
             className="bg-[#1E3B34] hover:bg-[#152a25] text-white px-6 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transition-shadow"
           >
             Begin wandering <ArrowRight size={16} />
@@ -100,7 +101,7 @@ export default function Landing() {
             <motion.button 
               whileHover={{ scale: 1.05, boxShadow: '0 20px 25px -5px rgba(30, 59, 52, 0.25)' }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/explore')}
+              onClick={begin}
               className="bg-[#1E3B34] hover:bg-[#152a25] text-white px-8 py-4 rounded-full font-semibold flex items-center gap-3 transition-all"
             >
               Find your kind of place <ArrowRight size={20} />
@@ -198,7 +199,7 @@ export default function Landing() {
             whileHover={{ y: -4, scale: 1.01 }}
             transition={{ duration: 0.4 }}
             className="bg-[#1E3B34] rounded-[24px] p-7 md:p-8 flex flex-col justify-between min-h-[250px] relative overflow-hidden group shadow-lg cursor-pointer" 
-            onClick={() => navigate('/explore')}
+            onClick={begin}
           >
             <div className="flex justify-between items-start">
               <Waves className="text-[#E99665]" size={24} />
@@ -220,7 +221,7 @@ export default function Landing() {
             whileHover={{ y: -4, scale: 1.01 }}
             transition={{ duration: 0.4, delay: 0.1 }}
             className="bg-[#E29C68] rounded-[24px] p-7 md:p-8 flex flex-col justify-between min-h-[250px] shadow-lg cursor-pointer" 
-            onClick={() => navigate('/explore')}
+            onClick={begin}
           >
             <MapPin className="text-[#1E3B34]" size={24} />
             <h3 className="text-2xl md:text-3xl font-serif text-[#1E3B34] tracking-tight leading-tight mt-6">
@@ -250,7 +251,7 @@ export default function Landing() {
           <motion.button 
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.96 }}
-            onClick={() => navigate('/explore')}
+            onClick={begin}
             className="bg-[#1E3B34] hover:bg-[#152a25] text-white px-8 py-3.5 rounded-full font-semibold inline-flex items-center gap-3 shadow-xl transition-all"
           >
             Meet WanderAI <ArrowRight size={18} />

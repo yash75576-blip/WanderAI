@@ -22,7 +22,8 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<Login key="login" />} />
+      <Route path="/signup" element={<Login key="signup" signUp />} />
       <Route path="/" element={<AuthWrapper><Layout /></AuthWrapper>}>
         <Route path="explore" element={<Home />} />
         <Route path="profile" element={<ProfilePanel />} />
