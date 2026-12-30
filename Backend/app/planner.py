@@ -9,7 +9,7 @@ The result is optimal for the activities considered, under the travel estimate b
 """
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -33,6 +33,50 @@ class PlanError(ValueError):
 
 
 @dataclass
+class DayRule:
+    """What one day must hold when a traveller changes part of a plan. Every rule left empty allows anything."""
+
+    only: frozenset[str] | None = None  # exactly these activities
+    keep: frozenset[str] = frozenset()
+    nearly: frozenset[str] = frozenset()  # all of these but one, at most
+    without: frozenset[str] = frozenset()
+    one_of: frozenset[str] = frozenset()  # at least one of these
+    max_cost: Decimal | None = None  # for the whole group
+    max_stops: int | None = None
+
+    def allows(self, bits: np.ndarray, items: list[Item], cost: np.ndarray) -> np.ndarray:
+        """`bits` has a row per set of activities and a column per activity."""
+        inside = lambda ids: np.array([i.id in ids for i in items])
+        ok = np.ones(len(bits), dtype=bool)
+        if self.only is not None:
+            ok &= (bits == inside(self.only)).all(1)
+        if self.keep:
+            ok &= bits[:, inside(self.keep)].all(1)
+        if self.nearly:
+            ok &= bits[:, inside(self.nearly)].sum(1) >= len(self.nearly) - 1
+        if self.without:
+            ok &= ~bits[:, inside(self.without)].any(1)
+        if self.one_of:
+            ok &= bits[:, inside(self.one_of)].any(1)
+        if self.max_cost is not None:
+            ok &= bits @ cost <= coins(self.max_cost)
+        if self.max_stops is not None:
+            ok &= bits.sum(1) <= self.max_stops
+        return ok
+
+
+@dataclass
+class Changes:
+    """The parts of an existing plan to hold on to or alter."""
+
+    rules: list[DayRule] = field(default_factory=list)  # one per day
+    hotel: str | None = None  # stay here
+    max_night: Decimal | None = None  # a stay cheaper than this, per room and night
+    stars: tuple[int, int] | None = None  # fewest and most
+    not_hotel: str | None = None
+
+
+@dataclass
 class Routes:
     travel: np.ndarray  # minutes of travel for each set of activities, LATE when the set does not fit
     finish: np.ndarray  # earliest finish for each set and last activity
@@ -49,8 +93,9 @@ def after_lunch(time):
     return time + np.where(time >= LUNCH_FROM, LUNCH_MINUTES, 0)
 
 
-def day_routes(items: list[Item], base, weekday: int, pace: str) -> Routes:
-    n, (start, end) = len(items), PACE[pace]
+def day_routes(items: list[Item], base, weekday: int, hours: str | tuple[int, int]) -> Routes:
+    """`hours` is a pace, or the first and last minute of the day."""
+    n, (start, end) = len(items), PACE.get(hours, hours)
     legs = np.array([[travel_minutes(a, b) for b in items] for a in items]).reshape(n, n)
     to_base = np.array([travel_minutes(base, i) for i in items])
     opens = np.array([i.opens or 0 for i in items])
@@ -157,9 +202,9 @@ def order(routes: Routes, items: list[Item], base, mask: int) -> list[int]:
     return route[::-1]
 
 
-def timetable(route: list[Item], base, pace: str) -> tuple[list[dict], int]:
+def timetable(route: list[Item], base, hours: str | tuple[int, int]) -> tuple[list[dict], int]:
     """Clock times for a route, with the same rules as `day_routes`."""
-    time, place, stops = PACE[pace][0], base, []
+    time, place, stops = PACE.get(hours, hours)[0], base, []
     for item in route:
         lunch = bool(stops) and time >= LUNCH_FROM
         travel = travel_minutes(place, item)
@@ -178,8 +223,10 @@ def make_plan(
     travellers: int = 1, budget: Decimal | None = None, exclude: frozenset[str] = frozenset(),
     themes: frozenset[str] = frozenset(), avoid: frozenset[str] = frozenset(),
     companions: Sequence[frozenset[str]] = (), fair: bool = True,
+    hours: dict[int, tuple[int, int]] | None = None, changes: Changes | None = None,
 ) -> dict:
-    """`companions` are the interests of each other person the plan should suit. `themes` and `avoid` are concepts from query.WORDS. Avoided kinds of activity are never planned."""
+    """`companions` are the interests of each other person the plan should suit. `themes` and `avoid` are concepts from query.WORDS. Avoided kinds of activity are never planned.
+    `hours` gives some days, counted from 0, their own first and last minute."""
     catalog = engine.catalog
     city = catalog.cities.get(city_id)
     if city is None:
@@ -204,6 +251,15 @@ def make_plan(
     hotel = None
     if nights:
         hotels = [s for s in engine.rank([i for i in local if i.type == "hotel" and i.price is not None], intent, profile)]
+        if changes:
+            hotels = [
+                s for s in hotels
+                if (changes.hotel is None or s.item.id == changes.hotel) and s.item.id != changes.not_hotel
+                and (changes.max_night is None or s.item.price < changes.max_night)
+                and (changes.stars is None or changes.stars[0] <= (s.item.stars or 0) <= changes.stars[1])
+            ]
+            if not hotels:
+                raise PlanError("No other place to stay fits that.")
         price = {s.item.id: coins(s.item.price) * nights * rooms for s in hotels}
         # Leave at least 30% of the budget for the trip itself, unless only the cheapest stay fits.
         hotel = next((s for s in hotels if left is None or price[s.item.id] <= left * 7 // 10), None)
@@ -225,6 +281,9 @@ def make_plan(
     ranked = engine.rank(pool, intent, Profile(profile.interests, profile.regions, None, profile.home_city,
                                               [h for h in profile.history if h[1] not in kept | dismissed]))
     ranked.sort(key=lambda s: s.item.id not in kept)  # places they liked or saved come first
+    if changes:  # what the plan already holds must stay available
+        held = {i for r in changes.rules for i in (r.only or frozenset()) | r.keep}
+        ranked.sort(key=lambda s: s.item.id not in held)
     ranked = ranked[:CONSIDERED]
     items = [s.item for s in ranked]
     if not items:
@@ -248,19 +307,30 @@ def make_plan(
     cost = np.array([coins(i.price or Decimal(0)) * travellers for i in items], dtype=np.int64)
 
     dates = [start + timedelta(days=n) for n in range(days)]
-    weekly = {w: day_routes(items, base, w, pace) for w in {d.weekday() for d in dates}}
-    routes = [weekly[d.weekday()] for d in dates]
+    windows = [(hours or {}).get(n, PACE[pace]) for n in range(days)]
+    kinds_of_day = [(d.weekday(), w) for d, w in zip(dates, windows)]
+    found = {k: day_routes(items, base, *k) for k in set(kinds_of_day)}
+    routes = [found[k] for k in kinds_of_day]
+    if changes and changes.rules:
+        bits = np.arange(1 << len(items))[:, None] >> np.arange(len(items)) & 1
+        routes = [
+            Routes(np.where(rule.allows(bits, items, cost), r.travel, LATE), r.finish, r.parent) for r, rule in zip(routes, changes.rules)
+        ]
     trip = Days(routes, cost, left)
+    if not trip.possible.any():
+        raise PlanError("Nothing fits those limits.")
     chosen = trip.best(value)
     shares = []
+    # A share compares with the best trip for one person alone, which owes nothing to an earlier plan.
+    ideal = Days([found[k] for k in kinds_of_day], cost, left) if companions and changes else trip
     for worth in group if companions else []:
-        alone = trip.best(worth)
+        alone = ideal.best(worth)
         total = lambda masks: sum(w for mask in masks for n, w in enumerate(worth) if mask >> n & 1)
         shares.append(total(chosen) / (total(alone) or 1))
 
     planned = []
-    for day, route, mask in zip(dates, routes, chosen):
-        stops, back = timetable([items[n] for n in order(route, items, base, mask)], base, pace)
+    for day, route, mask, window in zip(dates, routes, chosen, windows):
+        stops, back = timetable([items[n] for n in order(route, items, base, mask)], base, window)
         planned.append({"date": day, "stops": stops, "back": back})
     reasons = {s.item.id: [r for r in s.reasons if r["type"] != "location"] for s in ranked}
     for item_id in kept & reasons.keys():
@@ -270,5 +340,5 @@ def make_plan(
     stay = hotel.item.price * nights * rooms if hotel else Decimal(0)
     return {
         "city": city, "currency": catalog.currencies[city_id], "hotel": hotel, "nights": nights, "rooms": rooms,
-        "days": planned, "reasons": reasons, "shares": shares, "stay_cost": stay, "activity_cost": activities, "total": stay + activities,
+        "days": planned, "reasons": reasons, "shares": shares, "own_interests": profile.interests, "stay_cost": stay, "activity_cost": activities, "total": stay + activities,
     }

@@ -82,6 +82,23 @@ export const readTrip = (text, today) =>
 export const planTrip = (trip) =>
   client.post('/plans', trip).then((r) => r.data);
 
+/** Changes part of a plan. `what` is { text } or { replace: the id of one stop }. */
+export const editPlan = (plan, what, today) =>
+  client.post('/plans/edit', {
+    ...what, today, request: plan.request, hotel_id: plan.hotel?.id ?? null, days: plan.days.map((d) => d.stops.map((s) => s.place.id)),
+  }).then((r) => r.data);
+
+// ─── Saved trips ──────────────────────────────────────────────────────────────
+
+export const getTrips = () => client.get('/trips').then((r) => r.data);
+export const getTrip = (id) => client.get(`/trips/${encodeURIComponent(id)}`).then((r) => r.data);
+export const saveTrip = (trip) => client.post('/trips', trip).then((r) => r.data);
+export const changeTrip = (id, trip) => client.patch(`/trips/${id}`, trip).then((r) => r.data);
+export const deleteTrip = (id) => client.delete(`/trips/${id}`);
+export const shareTrip = (id) => client.post(`/trips/${id}/share`).then((r) => r.data);
+export const stopSharing = (id) => client.delete(`/trips/${id}/share`).then((r) => r.data);
+export const getSharedTrip = (token) => client.get(`/shared/${encodeURIComponent(token)}`).then((r) => r.data);
+
 // ─── Evaluation ───────────────────────────────────────────────────────────────
 
 export const getEvaluation = () =>

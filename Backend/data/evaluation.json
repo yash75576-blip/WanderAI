@@ -227,6 +227,14 @@
     ]
   },
   "reviews": {
+    "public": {
+      "training_sentences": 24000,
+      "test_sentences": 4000,
+      "test_hotels": 2177,
+      "accuracy": 0.902,
+      "untrained_accuracy": 0.863,
+      "penalty": 10
+    },
     "english_reviews": 3587,
     "other_language_sentences": 28,
     "other_languages": 6,
@@ -234,7 +242,8 @@
     "other_languages_topic": 0.893,
     "known_english_ordered": 1.0,
     "untrained_known_english_ordered": 0.637,
-    "unseen_english_ordered": 0.542,
+    "unseen_english_ordered": 0.833,
+    "public_only_unseen_english_ordered": 0.875,
     "untrained_other_languages_ordered": 0.965,
     "untrained_unseen_english_ordered": 0.681
   }

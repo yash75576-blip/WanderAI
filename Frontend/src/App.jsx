@@ -8,6 +8,7 @@ import EvaluationDashboard from './pages/EvaluationDashboard';
 import Login from './pages/Login';
 import { Privacy, Terms } from './pages/Legal';
 import TripPlanner from './pages/TripPlanner';
+import SharedTrip from './pages/SharedTrip';
 import HowItWorks from './pages/HowItWorks';
 
 const AuthWrapper = ({ children }) => {
@@ -25,6 +26,7 @@ function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login key="login" />} />
       <Route path="/signup" element={<Login key="signup" signUp />} />
+      <Route path="/trip/:token" element={<SharedTrip />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/" element={<AuthWrapper><Layout /></AuthWrapper>}>

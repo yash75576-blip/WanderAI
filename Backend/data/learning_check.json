@@ -1,0 +1,56 @@
+[
+  {
+    "visitors": 40,
+    "behaviour": "share a clear taste",
+    "rounds": 40,
+    "accepted": 7,
+    "before": 0.515,
+    "after": 0.572,
+    "forgot_dataset": 0
+  },
+  {
+    "visitors": 100,
+    "behaviour": "share a clear taste",
+    "rounds": 40,
+    "accepted": 24,
+    "before": 0.493,
+    "after": 0.578,
+    "forgot_dataset": 0
+  },
+  {
+    "visitors": 200,
+    "behaviour": "share a clear taste",
+    "rounds": 40,
+    "accepted": 37,
+    "before": 0.504,
+    "after": 0.605,
+    "forgot_dataset": 0
+  },
+  {
+    "visitors": 40,
+    "behaviour": "click at random",
+    "rounds": 40,
+    "accepted": 2,
+    "before": 0.491,
+    "after": 0.499,
+    "forgot_dataset": 0
+  },
+  {
+    "visitors": 100,
+    "behaviour": "click at random",
+    "rounds": 40,
+    "accepted": 1,
+    "before": 0.504,
+    "after": 0.506,
+    "forgot_dataset": 0
+  },
+  {
+    "visitors": 200,
+    "behaviour": "click at random",
+    "rounds": 40,
+    "accepted": 2,
+    "before": 0.501,
+    "after": 0.502,
+    "forgot_dataset": 0
+  }
+]

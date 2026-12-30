@@ -24,3 +24,4 @@ class User(Base):
     preference = relationship("Preference", back_populates="user", cascade="all, delete-orphan", uselist=False)
     interactions = relationship("Interaction", back_populates="user", cascade="all, delete-orphan")
     saved_places = relationship("SavedPlace", back_populates="user", cascade="all, delete-orphan")
+    trips = relationship("Trip", back_populates="user", cascade="all, delete-orphan")

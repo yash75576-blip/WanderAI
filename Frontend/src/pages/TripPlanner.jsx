@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Bed, Car, Loader2, UtensilsCrossed, X } from 'lucide-react';
-import { getCities, planTrip, readTrip } from '../api/wanderai';
-import { useAppContext } from '../context/AppContext';
+import { useSearchParams } from 'react-router-dom';
+import { Loader2, X } from 'lucide-react';
+import { editPlan, getCities, getTrip, planTrip, readTrip } from '../api/wanderai';
 import CitySelect from '../components/CitySelect';
 import GroupEditor from '../components/GroupEditor';
-import TripMap from '../components/TripMap';
-import ReviewInsights from '../components/ReviewInsights';
-import PlaceArt, { PhotoLabel } from '../components/PlaceArt';
-import { formatPrice } from '../utils/price';
+import EditPlan from '../components/EditPlan';
+import PlanView from '../components/PlanView';
+import TripActions from '../components/TripActions';
+import { errorText, planTitle } from '../utils/trip';
 
 const PACES = [
   ['relaxed', 'Relaxed, 10 to 5'],
@@ -31,51 +31,19 @@ function dateIn(days) {
 
 const newTrip = () => ({ city_id: '', start_date: dateIn(7), days: 3, pace: 'balanced', travellers: 2, budget: '', themes: [], avoid: [] });
 
-function errorText(err) {
-  const detail = err.response?.data?.detail;
-  return typeof detail === 'string' ? detail : 'The trip could not be planned. Check the details and try again.';
-}
-
-function Stop({ stop, onRemove }) {
-  const { place } = stop;
-  return (
-    <>
-      {stop.lunch_before && (
-        <li className="flex items-center gap-3 text-sm text-gray-500 py-2"><UtensilsCrossed size={16} /> Lunch, about an hour</li>
-      )}
-      <li className="flex items-center gap-3 text-sm text-gray-500 py-2"><Car size={16} /> About {stop.travel_minutes} min</li>
-      <li className="flex gap-4 bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-        <div className="w-12 md:w-14 shrink-0 text-sm font-bold text-[#1E3B34]">
-          {stop.start}<br /><span className="font-medium text-gray-400">{stop.end}</span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="font-bold text-gray-900">{place.name}</h4>
-          <p className="text-sm text-gray-500">
-            {place.category} · {formatPrice(place.cost, place.currency)}
-            {stop.hours ? ` · Open ${stop.hours}` : ' · Check the opening hours'}
-          </p>
-          {stop.suits.length > 0 && <p className="text-xs font-semibold text-[#C2410C] mt-1">For {stop.suits.join(', ')}</p>}
-          {place.matchReasons.length > 0 && (
-            <p className="text-xs text-brand-700 mt-1">{place.matchReasons.map((r) => r.text).join(' · ')}</p>
-          )}
-        </div>
-        <button onClick={() => onRemove(place.id)} aria-label={`Replace ${place.name}`} title="Replace this" className="self-start -mt-2 -mr-2 p-2.5 text-gray-400 hover:text-red-600">
-          <X size={18} />
-        </button>
-      </li>
-    </>
-  );
-}
+const FAILED = 'The trip could not be planned. Check the details and try again.';
 
 export default function TripPlanner() {
-  const { profile } = useAppContext();
+  const [params, setParams] = useSearchParams();
   const [cities, setCities] = useState([]);
   const [trip, setTrip] = useState(newTrip);
   const [sentence, setSentence] = useState('');
   const [notes, setNotes] = useState([]);
   const [people, setPeople] = useState([]);
   const [plan, setPlan] = useState(null);
-  const [asked, setAsked] = useState(null); // the request behind the plan on screen
+  const [saved, setSaved] = useState(null); // the stored trip behind the plan, if any
+  const [before, setBefore] = useState([]); // earlier versions of the plan, for undo
+  const [editError, setEditError] = useState('');
   const [state, setState] = useState({ busy: false, error: '' });
 
   useEffect(() => {
@@ -88,17 +56,62 @@ export default function TripPlanner() {
       .catch(() => setState({ busy: false, error: 'The list of cities could not be loaded.' }));
   }, []);
 
+  // The form follows the plan, so planning again starts from what is on screen.
+  const show = (next) => {
+    setPlan(next);
+    setEditError('');
+    const { city_id, start_date, days, pace, travellers, budget, themes, avoid } = next.request;
+    setTrip({ city_id, start_date, days, pace, travellers, budget: budget ? Number(budget) : '', themes, avoid });
+  };
+
+  const wanted = params.get('trip');
+  useEffect(() => {
+    if (!wanted || String(saved?.id) === wanted) return;
+    setState({ busy: true, error: '' });
+    getTrip(wanted)
+      .then((stored) => {
+        setSaved(stored);
+        setBefore([]);
+        setPeople(stored.plan.request.companions.map((c, n) => ({ ...c, key: `saved ${n}` })));
+        show(stored.plan);
+        setState({ busy: false, error: '' });
+      })
+      .catch((err) => setState({ busy: false, error: errorText(err, 'That trip could not be opened.') }));
+  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const edit = async (what) => {
+    setState({ busy: true, error: '' });
+    setEditError('');
+    try {
+      const next = await editPlan(plan, what, dateIn(0));
+      setBefore([...before.slice(-19), plan]);
+      show(next);
+      return true;
+    } catch (err) {
+      setEditError(errorText(err, 'That change could not be made. Please try again.'));
+      return false;
+    } finally {
+      setState({ busy: false, error: '' });
+    }
+  };
+  const undo = () => {
+    show(before.at(-1));
+    setBefore(before.slice(0, -1));
+  };
+
   const change = (name) => (e) => setTrip({ ...trip, [name]: e.target.value });
   const currency = cities.find((c) => c.id === trip.city_id)?.currency ?? 'INR';
 
   const build = async (request) => {
     setState({ busy: true, error: '' });
     try {
-      setPlan(await planTrip(request));
-      setAsked(request);
+      show(await planTrip(request));
+      setSaved(null);
+      setBefore([]);
+      setParams({}, { replace: true });
       setState({ busy: false, error: '' });
     } catch (err) {
-      setState({ busy: false, error: errorText(err) });
+      setState({ busy: false, error: errorText(err, FAILED) });
     }
   };
 
@@ -131,7 +144,7 @@ export default function TripPlanner() {
       if (next.city_id && !unready) await build(request(next));
       else setState({ busy: false, error: '' });
     } catch (err) {
-      setState({ busy: false, error: errorText(err) });
+      setState({ busy: false, error: errorText(err, FAILED) });
     }
   };
 
@@ -222,83 +235,13 @@ export default function TripPlanner() {
       </form>
 
       {plan && (
-        <section aria-label="Your trip">
-          <div className="relative rounded-3xl overflow-hidden h-64 md:h-56 mb-6">
-            <PlaceArt city={plan.city.name} className="w-full h-full" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-            <div className="absolute bottom-5 left-6 right-6 text-white">
-              <h2 className="text-3xl font-serif">{plan.days.length} {plan.days.length === 1 ? 'day' : 'days'} in {plan.city.name}</h2>
-              <p className="text-sm">
-                {formatPrice(plan.costs.total, plan.currency)} in total: {formatPrice(plan.costs.stay, plan.currency)} stay,{' '}
-                {formatPrice(plan.costs.activities, plan.currency)} activities. Food and transport are not included.
-              </p>
-            </div>
-            <PhotoLabel city={plan.city.name} credit className="absolute top-4 right-5 text-right" />
-          </div>
-
-          {plan.hotel && (
-            <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm flex gap-4 items-start mb-8">
-              <Bed className="text-[#E99665] shrink-0" />
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-gray-900">{plan.hotel.name}</h3>
-                <p className="text-sm text-gray-500">
-                  {plan.hotel.tags.join(' · ')} · {formatPrice(plan.hotel.cost, plan.currency)} a night × {plan.nights}{' '}
-                  {plan.nights === 1 ? 'night' : 'nights'} × {plan.rooms} {plan.rooms === 1 ? 'room' : 'rooms'}
-                </p>
-                <details className="mt-1">
-                  <summary className="cursor-pointer py-2 text-sm font-semibold text-[#1E3B34]">What guests say</summary>
-                  <div className="mt-4"><ReviewInsights key={plan.hotel.id} hotelId={plan.hotel.id} /></div>
-                </details>
-              </div>
-            </div>
-          )}
-
-          {plan.group.length > 0 && (
-            <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm mb-8">
-              <h3 className="font-serif text-xl text-[#1E3B34] mb-1">How well it suits each of you</h3>
-              <p className="text-sm text-gray-500 mb-4">100% is the best trip possible if it were planned only for that person.</p>
-              <ul className="space-y-3">
-                {plan.group.map((person, n) => (
-                  <li key={n} className="text-sm">
-                    <div className="flex justify-between gap-3 mb-1">
-                      <span className="font-semibold text-gray-900 truncate">{person.name}</span>
-                      <span className="text-gray-500 shrink-0">
-                        {Math.round(person.share * 100)}%{person.matches > 0 && `, ${person.matches} ${person.matches === 1 ? 'stop' : 'stops'} ${n ? 'they' : 'you'} enjoy`}
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-gray-100"><div className="h-2 rounded-full bg-brand-500" style={{ width: `${Math.min(100, person.share * 100)}%` }} /></div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <TripMap key={plan.days.flatMap((d) => d.stops.map((s) => s.place.id)).join()} plan={plan} />
-
-          <div className="grid lg:grid-cols-2 gap-x-8 gap-y-10">
-            {plan.days.map((day, n) => (
-              <div key={day.date}>
-                <h3 className="font-serif text-xl text-[#1E3B34] mb-2">
-                  Day {n + 1}, {new Date(`${day.date}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-                </h3>
-                {day.stops.length ? (
-                  <ul>
-                    {day.stops.map((stop) => (
-                      <Stop key={stop.place.id} stop={stop} onRemove={(id) => build({ ...asked, exclude: [...asked.exclude, id] })} />
-                    ))}
-                    <li className="text-sm text-gray-500 pt-3">Back at {plan.hotel ? 'the hotel' : 'the city centre'} by {day.back_by}</li>
-                  </ul>
-                ) : (
-                  <p className="text-sm text-gray-500">A free day. Nothing else fits your dates and budget.</p>
-                )}
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-gray-400 mt-8">
-            Travel times are estimates from straight-line distance. Places and prices come from a synthetic hackathon dataset
-            {profile?.preferences.homeCity ? '' : ', and the picks get better once you set your home city in Saved places'}.
-          </p>
-        </section>
+        <PlanView plan={plan} title={saved?.title} reviews onReplace={(id) => edit({ replace: id })} busy={state.busy}>
+          <EditPlan onEdit={(text) => edit({ text })} onUndo={before.length ? undo : null} busy={state.busy} notes={plan.notes ?? []} error={editError} />
+          <TripActions
+            key={saved?.id ?? `new ${planTitle(plan)}`} plan={plan} saved={saved} changed={saved?.plan.signature !== plan.signature}
+            onSaved={(trip) => { setSaved(trip); setParams({ trip: trip.id }, { replace: true }); }}
+          />
+        </PlanView>
       )}
     </div>
   );

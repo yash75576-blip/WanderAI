@@ -3,6 +3,7 @@ import { useAppContext } from '../context/AppContext';
 import { User, Settings, Bookmark, Loader2, Edit2, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import DeleteAccount from '../components/DeleteAccount';
+import MyTrips from '../components/MyTrips';
 import PlaceArt from '../components/PlaceArt';
 import OnboardingFlow from '../components/OnboardingFlow';
 import { getCities } from '../api/wanderai';
@@ -82,6 +83,8 @@ export default function ProfilePanel() {
           <p className="text-gray-500 text-sm truncate">{profile.email}</p>
         </div>
       </div>
+
+      <MyTrips />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
         {/* Preferences */}

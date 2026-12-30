@@ -7,3 +7,4 @@
 **/.pytest_cache
 Backend/models
 Backend/*.db
+Backend/data/external

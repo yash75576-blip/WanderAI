@@ -6,16 +6,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, evaluation, hotels, interactions, places, plans, preferences, recommendations, saved_places, users
+from app.api import auth, evaluation, hotels, interactions, places, plans, preferences, recommendations, saved_places, trips, users
 from app.core.config import settings
+from app.core.database import SessionLocal
 from app.recommender.catalog import get_catalog
 from app.recommender.engine import Recommender
+from app.recommender.learning import load_learned
 
 
 @asynccontextmanager
 async def load_models(_app: FastAPI):
     """Online, load the models before taking visitors, so the first one does not wait and nothing loads twice."""
     if settings.app_env != "development":
+        load_learned(SessionLocal, get_catalog(settings.catalog_db_path))
         Recommender(get_catalog(settings.catalog_db_path)).recommend("warm up")
     yield
 
@@ -44,6 +47,8 @@ app.include_router(recommendations.router, prefix="/api/recommendations", tags=[
 app.include_router(places.router, prefix="/api/cities", tags=["cities"])
 app.include_router(hotels.router, prefix="/api/hotels", tags=["hotels"])
 app.include_router(plans.router, prefix="/api/plans", tags=["trip plans"])
+app.include_router(trips.router, prefix="/api/trips", tags=["trips"])
+app.include_router(trips.shared, prefix="/api/shared", tags=["trips"])
 app.include_router(evaluation.router, prefix="/api/evaluation", tags=["evaluation"])
 
 
@@ -65,4 +70,6 @@ if (website / "index.html").is_file():
         inside = file.is_relative_to(website) and file.is_file()
         # Google's sign-in button needs the page address when testing over plain http.
         headers = {"Referrer-Policy": "no-referrer-when-downgrade"} if settings.app_env == "development" else None
+        if path.startswith("trip/"):  # shared trips stay out of search engines, and links on them do not reveal the address
+            headers = {"Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow"}
         return FileResponse(file if inside else website / "index.html", headers=headers)

@@ -11,7 +11,7 @@ function Page({ title, intro, children }) {
           <ArrowLeft size={16} /> Back to WanderAI
         </Link>
         <h1 className="text-4xl md:text-5xl font-serif tracking-tight mb-3">{title}</h1>
-        <p className="text-xs text-gray-500 mb-8">Last updated 26 December 2026</p>
+        <p className="text-xs text-gray-500 mb-8">Last updated 30 December 2026</p>
         <p className="leading-relaxed mb-10">{intro}</p>
         <div className="space-y-10">{children}</div>
       </main>
@@ -42,7 +42,8 @@ export function Privacy() {
           <li><strong>Your preferences:</strong> home city, favourite categories and regions, and budget, if you give them.</li>
           <li><strong>What you do here:</strong> the words you type in the search box, the places you open, like, skip or save, and when.</li>
         </ul>
-        <p>Trip plans, the sentence you describe a trip with, and the names and interests of people in a group trip are used to make the plan and are not saved to your account.</p>
+        <p><strong>Trips you save:</strong> the plan, its name and dates, and the names and interests of the people you planned it for. Trips you do not save, and the sentences you type to plan or change one, are not stored.</p>
+        <p><strong>Trips you share:</strong> anyone with the link can see the trip's name, dates, places and prices. They cannot see your name, email address, group or interests. The link works until you stop sharing or delete the trip.</p>
       </Section>
       <Section title="What we get from Google">
         <p>If you choose Continue with Google, Google sends us your name, email address, profile picture and a number that identifies your Google account. We store the name, email address and number, and use them only to create your account and sign you in. We do not store the picture.</p>
@@ -50,7 +51,8 @@ export function Privacy() {
         <p>Google's sign-in button loads from Google on the sign-in and sign-up pages, so Google can see that you visited them. Google's own <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">privacy policy</a> covers that.</p>
       </Section>
       <Section title="How we use it">
-        <p>We use your data to run your account and to choose and explain suggestions for you. The suggestions come from models that run on our own server. Your data is not sent to any outside AI service, and it is not used to train the models, which learned from a made-up dataset.</p>
+        <p>We use your data to run your account and to choose and explain suggestions for you. The suggestions come from models that run on our own server. Your data is not sent to any outside AI service.</p>
+        <p>The suggestion model first learned from a made-up dataset. If you have an account, what you like, save and skip, with your home city and favourite categories, may also be used on our own server to improve it for everyone. It never uses your name or email address. Demo accounts are left out. After you delete your account your choices are not used again, but a model that already learned from them may stay in use.</p>
         <p>We do not sell your data, show ads or use tracking tools.</p>
       </Section>
       <Section title="Who else handles it">
@@ -64,7 +66,7 @@ export function Privacy() {
         <p>We keep one sign-in key in your browser's storage. It works for a day and is removed when you sign out. We do not set cookies of our own, but Google's sign-in button may set Google's.</p>
       </Section>
       <Section title="Keeping and deleting your data">
-        <p>We keep your data until you delete your account. To do that, sign in, open <Link to="/profile">Saved places</Link> and choose <strong>Delete my account</strong>. This removes your account, preferences, history and saved places from the database straight away. The database host may hold backup copies for a short time after that.</p>
+        <p>We keep your data until you delete your account. To do that, sign in, open <Link to="/profile">Saved places</Link> and choose <strong>Delete my account</strong>. This removes your account, preferences, history, saved places and saved trips from the database straight away. The database host may hold backup copies for a short time after that.</p>
         <p>Demo accounts are temporary. They are cleared once they are more than a day old and someone starts another demo.</p>
         <p>If you signed in with Google, you can also remove WanderAI from <a href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">your Google account's connections</a>.</p>
       </Section>

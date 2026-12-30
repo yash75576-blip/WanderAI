@@ -22,8 +22,8 @@ client.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('accessToken');
-      // Only redirect if not already on auth pages to avoid loops
-      if (!['/login', '/signup'].includes(window.location.pathname)) {
+      // Public pages, such as a shared trip, work without signing in
+      if (['/explore', '/plan', '/profile', '/how-it-works', '/evaluate'].includes(window.location.pathname)) {
         window.location.href = '/login';
       }
     }

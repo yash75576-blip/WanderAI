@@ -1,0 +1,18 @@
+{
+  "about": "Typed changes to one three-day plan, with what must be true afterwards. The first group was used while writing the reader. The second came later: 21 of its 24 worked on the first run, and the other 3 were then fixed.",
+  "used_while_writing": [
+    ["make day 2 cheaper", "cheaper 2"], ["day 2 ko sasta karo", "cheaper 2"], ["दूसरे दिन को सस्ता करो", "cheaper 2"], ["remove Jaipur Fort", "gone Jaipur Fort"],
+    ["start day 1 at 11 am", "starts 1 11:00"], ["finish by 5 pm on day 3", "ends 3 17:00"], ["add another day", "days 4"], ["make it 2 days", "days 2"],
+    ["cheaper hotel", "cheaper hotel"], ["make day 3 free", "empty 3"], ["we are 4 people", "people 4"], ["under 15000 please", "total 15000"],
+    ["no museums", "none museum"], ["day 1 should be free of museums", "refused"], ["make day 7 cheaper", "refused"], ["write me a poem", "refused"]
+  ],
+  "new": [
+    ["please lower the cost of day 3", "cheaper 3"], ["day 2 is too costly", "cheaper 2"], ["third day should be less expensive", "cheaper 3"], ["पहले दिन को सस्ता कर दो", "cheaper 1"],
+    ["get rid of the zipline", "gone Zipline Point"], ["I don't want to visit Jaipur Fort", "gone Jaipur Fort"], ["skip the textile museum", "gone Textile Museum"],
+    ["take out the lounge on day 1", "gone Riverside Lounge"], ["can we begin day 2 at 10:30?", "starts 2 10:30"], ["let's be back by 6 pm every day", "ends 1 18:00"],
+    ["I want to sleep in on day 1", "starts 1 10:00"], ["stay one more day", "days 4"], ["shorten the trip to 2 days", "days 2"], ["drop the last day", "days 2"],
+    ["the hotel is too expensive", "cheaper hotel"], ["find somewhere cheaper to stay", "cheaper hotel"], ["leave day 2 empty", "empty 2"], ["there will be 3 of us", "people 3"],
+    ["keep it below ₹14,000", "total 14000"], ["we don't like shopping", "none shopping"], ["no nightlife please", "none nightlife"], ["add Hot Springs on day 2", "has Hot Springs 2"],
+    ["move the zipline to the second day", "has Zipline Point 2"], ["what's the weather like?", "refused"]
+  ]
+}

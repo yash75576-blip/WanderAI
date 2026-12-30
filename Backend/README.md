@@ -1,6 +1,6 @@
 # WanderAI backend
 
-FastAPI service for accounts, preferences, interactions, saved places and recommendations. See the [main README](../README.md) for setup and results.
+FastAPI service for accounts, preferences, interactions, saved places, saved trips and recommendations. See the [main README](../README.md) for setup and results.
 
 ## Settings
 
@@ -16,12 +16,15 @@ Copy `.env.example` to `.env`. Every setting is optional in development. In any 
 | `model.py` | Our suggestion model. Run it as a module to retrain and rebuild `data/suggestions.npz` |
 | `engine.py` | Combines everything into a ranking with reasons |
 | `reviews.py` | Trains the review model and finds each hotel's pros and cons. Run it as a module to rebuild `data/reviews.json`. It uses the hand-written `data/review_labels.json` |
+| `review_training.py` | Teaches the review model good from bad on real guest reviews. Run it as a module to download them (137 MB, kept out of git) and rebuild `data/opinion.npz` |
+| `learning.py` | Retrains the suggestion model on visitors' choices after every 50 or more, and keeps it only if it proves better. Run it as a module to repeat the test on simulated visitors |
 | `evaluate.py` | Measures it and writes `data/evaluation.json`, which the website shows |
 
 `app/planner.py` builds the day-by-day trips. Its module notes explain the algorithm.
 `app/trip_text.py` reads a trip from one sentence. `data/trip_sentences.json` holds its test sentences.
+`app/trip_edit.py` changes a plan from a typed request. `data/plan_edits.json` holds its test requests.
 
-If the dataset changes, run `semantic`, `model`, `reviews` and `evaluate` again, in that order.
+If the dataset changes, run `semantic`, `model`, `review_training`, `reviews`, `learning` and `evaluate` again, in that order.
 
 ## Tests
 

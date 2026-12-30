@@ -24,6 +24,7 @@ from app.recommender.semantic import Encoder
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 PATH = DATA / "reviews.json"
+OPINION = DATA / "opinion.npz"  # what real guest reviews teach about good and bad: see review_training.py
 LABELS = DATA / "review_labels.json"  # written by hand; the other languages are used only for testing
 RIDGE = 1e-4
 # Compared with the average rating. In between, a sentence is neither praise nor a complaint.
@@ -42,7 +43,7 @@ TOPICS = {
     "Facilities": ["a lovely garden, courtyard or terrace", "the lift was not working"],
     "Room size": ["a small room, not as large as in the pictures"],
 }
-# A starting direction for "good" against "bad", which the ratings then correct.
+# "Good" against "bad" with no training at all, kept as the comparison.
 OPPOSITES = [
     ("The food was delicious.", "The food was bad."), ("The room was very clean.", "The room was dirty."),
     ("The staff were kind and helpful.", "The staff were rude."), ("Great location.", "Terrible location."),
@@ -98,8 +99,11 @@ def train(catalog: Catalog) -> dict:
     english = [n for n, s in enumerate(texts) if languages[s] == "en"]
     vectors = raw - raw[english].mean(0)
     good, bad = (embed([pair[side] for pair in OPPOSITES]) for side in (0, 1))
-    direction = (good - bad).mean(0)
-    direction /= np.linalg.norm(direction)
+    plain = (good - bad).mean(0)
+    with np.load(OPINION) as saved:
+        public, opinion_measured = saved["weights"][:-1].astype(float), json.loads(str(saved["measured"]))
+    # The starting point, which this dataset's ratings then correct.
+    direction = public / np.linalg.norm(public)
 
     rows, ratings = [], []
     for r in reviews:
@@ -133,11 +137,11 @@ def train(catalog: Catalog) -> dict:
 
     other = labels["other_languages"]
     pick = lambda wanted, by, group=other: [by[index[s]] for s, v in group.items() if v["opinion"] == wanted]
-    untrained = vectors @ direction  # the comparison: good against bad, without learning from any rating
+    untrained, public_only = vectors @ plain, raw @ public  # the comparison: good against bad, without learning from any rating
     on_topic = [topics[index[s]] in (v["topics"] or [None]) for s, v in other.items()]
 
     # The harder question: a kind of praise and a kind of complaint the model has never met, in English.
-    unseen, unseen_untrained = [], []
+    unseen, unseen_untrained, unseen_public = [], [], []
     for (_, a, _), praise in kinds.items():
         for (_, b, _), complaint in kinds.items():
             if (a, b) == ("praise", "complaint"):
@@ -145,9 +149,11 @@ def train(catalog: Catalog) -> dict:
                 w = fit(vectors, [rows[n] for n in keep], ratings[keep], direction)
                 unseen.append(ordered([vectors[praise].mean(0) @ w], [vectors[complaint].mean(0) @ w]))
                 unseen_untrained.append(ordered([untrained[praise].mean()], [untrained[complaint].mean()]))
+                unseen_public.append(ordered([public_only[praise].mean()], [public_only[complaint].mean()]))
 
     return {
         "measured": {
+            "public": opinion_measured,
             "english_reviews": len(rows),
             "other_language_sentences": len(other),
             "other_languages": len({languages[s] for s in other}),
@@ -157,6 +163,7 @@ def train(catalog: Catalog) -> dict:
             "known_english_ordered": round(ordered(*(pick(o, scores, labels["english"]) for o in ("praise", "complaint"))), 3),
             "untrained_known_english_ordered": round(ordered(*(pick(o, untrained, labels["english"]) for o in ("praise", "complaint"))), 3),
             "unseen_english_ordered": round(float(np.mean(unseen)), 3),
+            "public_only_unseen_english_ordered": round(float(np.mean(unseen_public)), 3),
             "untrained_other_languages_ordered": round(ordered(pick("praise", untrained), pick("complaint", untrained)), 3),
             "untrained_unseen_english_ordered": round(float(np.mean(unseen_untrained)), 3),
         },

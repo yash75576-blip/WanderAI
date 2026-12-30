@@ -153,23 +153,45 @@ class SuggestionModel:
             np.add.at(grads["place"], column, by_item)
             np.add.at(grads["bias"], column, error.sum(0))
         grads["match"] = np.einsum("bi,bif->f", error, matches)
-        for g, (t, _) in zip(by_user, batch):
+        self._add_user_gradients(grads, [t for t, _ in batch], by_user)
+        return loss, grads
+
+    def _add_user_gradients(self, grads: dict[str, np.ndarray], travellers: list[Traveller], by_user: np.ndarray) -> None:
+        for g, t in zip(by_user, travellers):
             if t.history:
-                np.add.at(grads["past"], s.tokens[t.history].ravel(), g / len(t.history))
+                np.add.at(grads["past"], self.space.tokens[t.history].ravel(), g / len(t.history))
             if t.home_city >= 0:
                 grads["home_city"][t.home_city] += g
             if t.regions:
                 grads["region"][list(t.regions)] += g / len(t.regions)
             if t.interests:
                 grads["interest"][list(t.interests)] += g / len(t.interests)
+
+    def choice_gradients(self, batch: list[tuple[Traveller, int, int]]) -> tuple[float, dict[str, np.ndarray]]:
+        """For (traveller, liked place, skipped place): the liked one should score higher (logistic loss)."""
+        s, w = self.space, self.w
+        grads = {k: np.zeros_like(v) for k, v in w.items()}
+        users = np.stack([self._user(t) for t, *_ in batch])
+        liked, skipped = (s.tokens[[row[n] for row in batch]] for n in (1, 2))
+        gap = w["place"][liked].sum(1) - w["place"][skipped].sum(1)
+        matches = np.stack([(m := s.matches(t))[a] - m[b] for t, a, b in batch])
+        margin = (users * gap).sum(1) + matches @ w["match"] + w["bias"][liked].sum(1) - w["bias"][skipped].sum(1)
+        loss = float(np.logaddexp(0, -margin).mean())
+        error = -1 / (1 + np.exp(margin)) / len(batch)
+        for tokens, sign in ((liked, 1), (skipped, -1)):
+            for column in tokens.T:
+                np.add.at(grads["place"], column, sign * error[:, None] * users)
+                np.add.at(grads["bias"], column, sign * error)
+        grads["match"] = error @ matches
+        self._add_user_gradients(grads, [t for t, *_ in batch], error[:, None] * gap)
         return loss, grads
 
-    def save(self, path: Path = PATH) -> None:
+    def save(self, path=PATH) -> None:
         arrays = {k: v.astype(np.float32) for k, v in self.w.items()}
         np.savez_compressed(path, item_ids=np.array(self.space.ids), **arrays)
 
     @classmethod
-    def load(cls, catalog: Catalog, path: Path = PATH) -> "SuggestionModel":
+    def load(cls, catalog: Catalog, path=PATH) -> "SuggestionModel":
         space = Space(catalog)
         with np.load(path) as saved:
             if saved["item_ids"].tolist() != space.ids:
@@ -260,8 +282,23 @@ def measure(score, space: Space, cases) -> dict[str, float]:
 
 
 @lru_cache(maxsize=2)
-def get_model(catalog: Catalog) -> SuggestionModel | None:
+def base_model(catalog: Catalog) -> SuggestionModel | None:
+    """Trained on the dataset only."""
     return SuggestionModel.load(catalog) if PATH.is_file() else None
+
+
+_learned: dict[Catalog, SuggestionModel] = {}  # models that visitors' choices improved: see learning.py
+
+
+def use_model(catalog: Catalog, model: SuggestionModel | None) -> None:
+    if model is None:
+        _learned.pop(catalog, None)
+    else:
+        _learned[catalog] = model
+
+
+def get_model(catalog: Catalog) -> SuggestionModel | None:
+    return _learned.get(catalog) or base_model(catalog)
 
 
 # Chosen on the validation places only.

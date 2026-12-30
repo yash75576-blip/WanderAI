@@ -7,3 +7,4 @@ htmlcov/
 models/
 .env
 wanderai.db
+data/external/

@@ -135,7 +135,7 @@ export default function HowItWorks() {
       <section>
         <h2 className={heading}>How hotel reviews become pros and cons</h2>
         <p className="text-gray-600 leading-relaxed">
-          A second model of ours learned from the ratings on 3,587 English reviews. A review has one rating but several
+          A second model of ours first learned good from bad on 24,000 sentences from real Booking.com guest reviews, then from the ratings on this dataset's 3,587 English reviews. A review has one rating but several
           sentences, so the model works out how much each sentence raises or lowers it. The same weights then score sentences
           in Hindi, Tamil, Malayalam, Bengali, Marathi and Telugu. Every pro and con shows the guests&apos; own words, so you can judge it yourself.
         </p>
@@ -146,7 +146,7 @@ export default function HowItWorks() {
         <ul className="list-disc pl-5 space-y-2 text-gray-600">
           <li>The hotels, activities and travellers are synthetic, made for a hackathon. You cannot book them.</li>
           <li>The model is good at the region and city, but not at guessing one exact place within a city.</li>
-          <li>The review model works on the kinds of remark in this dataset. It guesses when it meets a new kind of complaint.</li>
+          <li>The review model tells praise from complaint in about 9 of 10 real review sentences it has never seen, so some remarks still land on the wrong side.</li>
           <li>Travel times are estimates. No live traffic or map service is used.</li>
         </ul>
         <Link to="/evaluate" className="inline-block mt-5 font-semibold text-[#1E3B34] underline underline-offset-4">See the measured results</Link>

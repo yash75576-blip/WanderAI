@@ -28,6 +28,48 @@ function BarList({ title, note, rows, field, percent = false, max = 1 }) {
   );
 }
 
+function Learning({ learning }) {
+  const { last } = learning;
+  const good = learning.simulated.filter((r) => r.behaviour !== 'click at random');
+  const random = learning.simulated.filter((r) => r.behaviour === 'click at random');
+  const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
+  return (
+    <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
+      <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2"><BarChart3 className="text-gray-400 shrink-0" /> Learning from visitors</h2>
+      <p className="text-sm text-gray-500 mb-4">
+        The suggestion model retrains on what people with an account like, save and skip. A new version is used only if it clearly
+        orders the choices of people it never trained on better than the current one.
+      </p>
+      <p className="font-semibold text-gray-700">
+        {learning.choices} {learning.choices === 1 ? 'choice' : 'choices'} so far. The next retraining is at {learning.next_at}.{' '}
+        {learning.runs === 0
+          ? 'No retraining has happened yet, so the model still knows only the dataset.'
+          : `Retrained ${learning.runs} ${learning.runs === 1 ? 'time' : 'times'}, and ${learning.accepted} of those models were good enough to use.`}
+      </p>
+      {last?.after != null && (
+        <p className="text-sm text-gray-600 mt-2">
+          Last time ({last.date}), the model in use put the liked place first {Math.round(last.before * 100)}% of the time for {last.test_people} people
+          it had not trained on, and the new one {Math.round(last.after * 100)}%. It was {last.accepted ? 'accepted' : 'refused'}.
+        </p>
+      )}
+      {last && last.after == null && <p className="text-sm text-gray-600 mt-2">Last time there were too few people with both likes and skips to judge a new model.</p>}
+      {learning.simulated.length > 0 && (
+        <>
+          <p className="text-sm text-gray-500 mt-5 mb-3">
+            Tested in advance on simulated visitors: models trained on random clicks were accepted {sum(random, 'accepted')} times in {sum(random, 'rounds')}.
+            With visitors who share a clear taste, more people make a better model easier to recognise:
+          </p>
+          <ul className="text-sm text-gray-700 space-y-1">
+            {good.map((r) => (
+              <li key={r.visitors}>{r.visitors} visitors: right {Math.round(r.before * 100)}% of the time before, {Math.round(r.after * 100)}% after, accepted {r.accepted} times in {r.rounds}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function EvaluationDashboard() {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -87,9 +129,20 @@ export default function EvaluationDashboard() {
         field="least_satisfied"
         percent
       />
+      <Learning learning={data.learning} />
       <BarList
-        title="Hotel review model"
-        note={`How often praise scores above a complaint, where 50% is a coin toss. Ours learned from the ratings of ${data.reviews.english_reviews.toLocaleString('en-IN')} English reviews; the untrained one is the language model alone. These are small checks, because the reviews repeat few sentences: the ${data.reviews.other_language_sentences} sentences in ${data.reviews.other_languages} other languages were labelled by hand and also looked at while choosing the settings.`}
+        title="Hotel review model, on real guest reviews"
+        note={`Telling praise from complaint in ${data.reviews.public.test_sentences.toLocaleString('en-IN')} sentences from ${data.reviews.public.test_hotels.toLocaleString('en-IN')} real hotels it never saw. It learned from ${data.reviews.public.training_sentences.toLocaleString('en-IN')} others in Booking.com's public research dataset, which is for non-commercial use. A coin toss gets 50%.`}
+        rows={[
+          { model: 'Ours', value: data.reviews.public.accuracy },
+          { model: 'Language model alone, untrained', value: data.reviews.public.untrained_accuracy },
+        ]}
+        field="value"
+        percent
+      />
+      <BarList
+        title="Hotel review model, on this dataset"
+        note={`How often praise scores above a complaint, where 50% is a coin toss. Ours starts from the real reviews above and then learns from the ratings of ${data.reviews.english_reviews.toLocaleString('en-IN')} English reviews; the untrained one is the language model alone. These are small checks, because the reviews repeat few sentences: the ${data.reviews.other_language_sentences} sentences in ${data.reviews.other_languages} other languages were labelled by hand and also looked at while choosing the settings.`}
         rows={[
           { model: 'English remarks seen in training, ours', value: data.reviews.known_english_ordered },
           { model: 'English remarks seen in training, untrained', value: data.reviews.untrained_known_english_ordered },

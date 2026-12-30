@@ -30,7 +30,7 @@ export default function DeleteAccount() {
   return (
     <div role="alertdialog" aria-labelledby="delete-title" className="mt-8 bg-white border border-red-200 rounded-2xl p-6">
       <p id="delete-title" className="font-bold text-gray-900 mb-1">Delete your account for good?</p>
-      <p className="text-sm text-gray-600 mb-4">This removes your account, preferences, history and saved places. It cannot be undone.</p>
+      <p className="text-sm text-gray-600 mb-4">This removes your account, preferences, history, saved places and saved trips. It cannot be undone.</p>
       {error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
       <div className="flex flex-wrap gap-3">
         <button onClick={remove} disabled={busy} className="bg-red-700 hover:bg-red-800 text-white rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-70">
