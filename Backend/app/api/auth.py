@@ -104,8 +104,7 @@ def demo(db: Annotated[Session, Depends(get_db)]) -> TokenResponse:
     catalog = get_catalog(settings.catalog_db_path)
     user = User(
         name="Demo Traveller",
-        email=f"{secrets.token_hex(8)}@{DEMO_DOMAIN}",
-        hashed_password=hash_password(secrets.token_urlsafe(32)),
+        email=f"{secrets.token_hex(8)}@{DEMO_DOMAIN}",  # no password: hashing one is slow, and nobody signs in with it
     )
     db.add(user)
     db.flush()

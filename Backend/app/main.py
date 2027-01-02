@@ -53,7 +53,7 @@ app.include_router(evaluation.router, prefix="/api/evaluation", tags=["evaluatio
 
 
 @app.get("/health", tags=["health"])
-def health_check() -> dict[str, str]:
+async def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 

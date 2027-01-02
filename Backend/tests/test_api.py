@@ -120,6 +120,7 @@ def test_disliked_place_drops_and_likes_personalise(client, auth_headers):
 def test_demo_accounts_are_private_and_personal(client):
     first, second = (client.post("/api/auth/demo").json() for _ in range(2))
     assert first["user"]["id"] != second["user"]["id"]
+    assert client.post("/api/auth/login", json={"email": first["user"]["email"], "password": "anything-at-all"}).status_code == 401
     headers = {"Authorization": f"Bearer {first['access_token']}"}
     top = recommend(client, headers)[:5]
     assert {place["region"] for place in top} == {"South India"}
