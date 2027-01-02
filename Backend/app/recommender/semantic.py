@@ -9,6 +9,7 @@ import sys
 import urllib.request
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 import onnxruntime
@@ -100,9 +101,17 @@ class SemanticIndex:
         return dict(zip(self.ids, scores.tolist()))
 
 
-@lru_cache(maxsize=2)
+loading = Lock()  # two copies at once would not fit in a small server
+
+
 def get_index(catalog: Catalog) -> SemanticIndex | None:
     """None when the model has not been downloaded, so the engine still works without it."""
+    with loading:
+        return load_index(catalog)
+
+
+@lru_cache(maxsize=2)
+def load_index(catalog: Catalog) -> SemanticIndex | None:
     if not VECTORS.is_file() or not all((MODEL_DIR / name).is_file() for name in FILES):
         return None
     return SemanticIndex(catalog)

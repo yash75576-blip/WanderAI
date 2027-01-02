@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Thread
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api import auth, evaluation, hotels, interactions, places, plans, preferences, recommendations, saved_places, trips, users
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.migrations import upgrade_if_needed
 from app.recommender.catalog import get_catalog
 from app.recommender.engine import Recommender
 from app.recommender.learning import load_learned
@@ -16,10 +18,12 @@ from app.recommender.learning import load_learned
 
 @asynccontextmanager
 async def load_models(_app: FastAPI):
-    """Online, load the models before taking visitors, so the first one does not wait and nothing loads twice."""
+    """Online, show pages as soon as possible and load the language model meanwhile. A search waits until it is ready."""
     if settings.app_env != "development":
-        load_learned(SessionLocal, get_catalog(settings.catalog_db_path))
-        Recommender(get_catalog(settings.catalog_db_path)).recommend("warm up")
+        upgrade_if_needed()
+        catalog = get_catalog(settings.catalog_db_path)
+        load_learned(SessionLocal, catalog)
+        Thread(target=lambda: Recommender(catalog).recommend("warm up"), daemon=True).start()
     yield
 
 

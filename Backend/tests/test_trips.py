@@ -189,3 +189,17 @@ def test_learning_refuses_random_clicks():
     base = base_model(CATALOG)
     people = learning.simulate(base.space, base, 60, 0.0, np.random.default_rng(5))
     assert not learning.compare(base, base, people)[1]["accepted"]
+
+
+def test_a_swap_between_places_with_the_same_name_says_so():
+    from datetime import date
+
+    from app.recommender.catalog import get_catalog
+    from app.trip_edit import State, describe
+
+    items = get_catalog().items
+    dear, cheap, food = items["poi_364cac5a"], items["poi_e68abae6"], next(i for i in items.values() if i.name == "Night Food Bazaar")
+    assert dear.name == cheap.name == "Jaipur Bazaar"
+    trip = {"travellers": 2, "start_date": date(2027, 1, 1), "hours": {}, "pace": "balanced"}
+    note, = describe(State(trip, [[dear, food]], None), State(trip, [[cheap]], None), lambda a: f"₹{a:,.0f}")
+    assert note.startswith("Day 1: switched to another place called Jaipur Bazaar (₹50 each instead of ₹2,500) and took out Night Food Bazaar.")

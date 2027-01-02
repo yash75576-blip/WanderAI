@@ -521,7 +521,14 @@ def describe(before: State, after: State, money: Callable[[Decimal], str]) -> li
             notes.append(f"Day {n + 1} now runs from {clock(now_open[n])}.")
         gone, added = [i for i in was if i not in now], [i for i in now if i not in was]
         if gone or added:
-            words_ = [f"added {names(added)}"] if added else []
+            words_ = []
+            for new_, old_ in [(a, next((g for g in gone if g.name == a.name), None)) for a in added]:
+                if old_ in gone:  # different places often share a name, such as the three called Jaipur Bazaar
+                    gone.remove(old_)
+                    added.remove(new_)
+                    price = f" ({money(new_.price or Decimal(0))} each instead of {money(old_.price or Decimal(0))})" if new_.price != old_.price else ""
+                    words_.append(f"switched to another place called {new_.name}{price}")
+            words_ += [f"added {names(added)}"] if added else []
             words_ += [f"took out {names(gone)}"] if gone else []
             a, b = before.cost(n), after.cost(n)
             price = f" It now costs {money(b)} instead of {money(a)}." if a != b else ""
