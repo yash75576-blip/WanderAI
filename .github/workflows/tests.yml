@@ -95,3 +95,13 @@ jobs:
           test "$(docker inspect -f '{{.State.OOMKilled}}' app)" = false
       - if: failure()
         run: docker logs app
+      - name: Prepare a database that is already up to date
+        run: |
+          docker rm -f app && mkdir -m 777 db
+          docker run -d --name app -p 7860:7860 -v "$PWD/db:/data" -e DATABASE_URL=sqlite:////data/app.db -e JWT_SECRET_KEY="$(openssl rand -hex 32)" wanderai
+          curl --retry 60 --retry-delay 1 --retry-all-errors -sf http://localhost:7860/health && docker rm -f app
+      - name: Wake up as the free server does after a quiet spell
+        run: |
+          docker run -d --name app --memory 512m --memory-swap 512m --cpus 0.1 -p 7860:7860 \
+            -v "$PWD/db:/data" -e DATABASE_URL=sqlite:////data/app.db -e JWT_SECRET_KEY="$(openssl rand -hex 32)" wanderai
+          time curl --retry 120 --retry-delay 1 --retry-all-errors -sf http://localhost:7860/ | grep -q '<div id="root">'
